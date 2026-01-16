@@ -1,0 +1,227 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>AgriDSS - Tarla Envanteri</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* Senin stil dosyanın aynısı */
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+        }
+
+        .main-header {
+            background-color: #1e4d2b;
+            color: #fff;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .logo-area {
+            font-size: 1.4rem;
+            font-weight: 700;
+            gap: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        .main-nav {
+            background-color: #1e4d2b;
+            padding: 0 40px;
+        }
+
+            .main-nav ul {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+                display: flex;
+                gap: 30px;
+            }
+
+            .main-nav a {
+                text-decoration: none;
+                color: rgba(255,255,255,0.8);
+                font-weight: 600;
+                padding: 18px 0;
+                display: flex;
+                gap: 8px;
+                border-bottom: 3px solid transparent;
+            }
+
+                .main-nav li.active a, .main-nav a:hover {
+                    color: #fff;
+                    border-bottom-color: #4caf50;
+                }
+
+        .page-banner {
+            background-color: #1e4d2b;
+            padding: 20px 50px 40px 50px;
+            color: white;
+            margin-bottom: -20px;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        main {
+            padding: 0 50px 30px 50px;
+            max-width: 1600px;
+            margin: 0 auto;
+            z-index: 2;
+            position: relative;
+        }
+
+        .panel {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            overflow: hidden;
+            margin-top: 30px;
+        }
+
+        .panel-head {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .panel-title {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #2c3e50;
+            font-weight: 700;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* Tablo Stilleri */
+        .full-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .full-table th {
+                text-align: left;
+                padding: 12px 15px;
+                background: #e8f5e9;
+                color: #1b5e20;
+                border-bottom: 2px solid #a5d6a7;
+            }
+
+            .full-table td {
+                padding: 12px 15px;
+                border-bottom: 1px solid #eee;
+                color: #333;
+            }
+
+            .full-table tr:hover {
+                background: #f9f9f9;
+            }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-urun {
+            background: #e3f2fd;
+            color: #0277bd;
+        }
+
+        .badge-su {
+            background: #e0f2f1;
+            color: #00695c;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="logo-area"><i class="fa-solid fa-seedling"></i> AgriDSS Envanter</div>
+    </header>
+
+    <nav class="main-nav">
+        <ul>
+            <li><a href="/"><i class="fa-solid fa-house"></i> Ana Sayfa</a></li>
+            <li><a href="/barajlar"><i class="fa-solid fa-water"></i> Barajlar</a></li>
+            <li class="active"><a href="/tarlalar"><i class="fa-solid fa-list-check"></i> Envanter</a></li>
+            <li><a href="/planlama"><i class="fa-solid fa-chart-line"></i> Planlama</a></li>
+            <li><a href="/harita"><i class="fa-solid fa-map-location-dot"></i> CBS Harita</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-banner" style="background-color: #e67e22;">
+        <h1 class="page-title"><i class="fa-solid fa-tractor"></i> Tarımsal Parsel Envanteri</h1>
+    </div>
+
+    <main>
+        <div class="panel">
+            <div class="panel-head">
+                <h3 class="panel-title"><i class="fa-solid fa-clipboard-list"></i> Kayıtlı Parseller ve Durumları</h3>
+            </div>
+            <div class="panel-body" style="padding:0;">
+                <table class="full-table">
+                    <thead>
+                        <tr>
+                            <th>Parsel No</th>
+                            <th>İlçe / Konum</th>
+                            <th>Alan (Dönüm)</th>
+                            <th>Arazi Eğimi</th>
+                            <th>Ekili Ürün</th>
+                            <th>Su Kaynağı</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tarla-tablo">
+                        <tr><td colspan="6" style="padding:20px; text-align:center;">Veriler Yükleniyor...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Sayfa açılınca verileri çek ve bas
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/api/tarlalar')
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById('tarla-tablo');
+                    tbody.innerHTML = ""; // Yükleniyor yazısını sil
+
+                    if (data.tarlalar.length === 0) {
+                        tbody.innerHTML = "<tr><td colspan='6' style='text-align:center; padding:20px;'>Kayıtlı tarla bulunamadı.</td></tr>";
+                        return;
+                    }
+
+                    // Veritabanından gelen her tarlayı tabloya ekle
+                    data.tarlalar.forEach(t => {
+                        tbody.innerHTML += `
+                                <tr>
+                                    <td style="font-weight:bold;">#${t.parsel_no}</td>
+                                    <td>${t.ilce}</td>
+                                    <td>${t.alan_da} da</td>
+                                    <td>%${t.egim}</td>
+                                    <td><span class="badge badge-urun">${t.urun_adi || '-'}</span></td>
+                                    <td><span class="badge badge-su"><i class="fa-solid fa-faucet"></i> ${t.su_kaynagi || 'Yok'}</span></td>
+                                </tr>
+                            `;
+                    });
+                })
+                .catch(err => console.error("Hata:", err));
+        });
+    </script>
+</body>
+</html>

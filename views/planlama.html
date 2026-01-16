@@ -1,0 +1,450 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>AgriDSS - Stratejik Planlama</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-treemap@2.0.2/dist/chartjs-chart-treemap.min.js"></script>
+
+    <script src="/js/planlama.js"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+
+    <style>
+        /* ORTAK TEMA */
+        body {
+            background-color: #f0f2f5;
+            color: #2c3e50;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+        }
+
+        .main-header {
+            background-color: #1e4d2b;
+            color: #fff;
+            padding: 15px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .main-nav {
+            background-color: #1e4d2b;
+            padding: 0 40px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+            .main-nav ul {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+                display: flex;
+                gap: 30px;
+            }
+
+            .main-nav a {
+                text-decoration: none;
+                color: rgba(255,255,255,0.8);
+                font-weight: 600;
+                font-size: 0.95rem;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 18px 0;
+                border-bottom: 3px solid transparent;
+                transition: all 0.3s ease;
+            }
+
+                .main-nav a:hover, .main-nav li.active a {
+                    color: #fff;
+                    border-bottom-color: #4caf50;
+                }
+
+        /* SAYFAYA ÖZEL */
+        main {
+            padding: 30px 50px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .page-banner {
+            background-color: #1e4d2b;
+            padding: 20px 50px 30px 50px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: -20px;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #fff;
+        }
+
+        .sim-btn {
+            background-color: #f9a825;
+            color: #1e4d2b;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            font-size: 1rem;
+        }
+
+            .sim-btn:hover {
+                background-color: #fbc02d;
+                transform: translateY(-2px);
+            }
+
+        .filter-row {
+            display: flex;
+            gap: 20px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border: 1px solid #eee;
+            position: relative;
+            z-index: 2;
+        }
+
+        .filter-group {
+            flex: 1;
+        }
+
+        .filter-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: #f9f9f9;
+            color: #333;
+            cursor: pointer;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: #1e4d2b;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .kpi-title {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .kpi-sub {
+            font-size: 0.85rem;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            opacity: 0.8;
+        }
+
+        .kpi-icon {
+            position: absolute;
+            right: 20px;
+            bottom: 20px;
+            font-size: 3.5rem;
+            opacity: 0.1;
+            color: #fff;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .chart-panel {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1e4d2b;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+
+        .simulator-section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #ddd;
+            margin-top: 20px;
+            border-top: 5px solid #f9a825;
+        }
+
+        .sim-grid {
+            display: flex;
+            gap: 40px;
+        }
+
+        .sim-controls {
+            flex: 1;
+            max-width: 450px;
+            padding-right: 40px;
+            border-right: 1px solid #eee;
+        }
+
+        .sim-visuals {
+            flex: 2;
+            display: flex;
+            gap: 20px;
+            flex-direction: column;
+        }
+
+        .sim-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #0d47a1;
+            border-left: 4px solid #1976d2;
+        }
+
+        .impact-card {
+            flex: 1;
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #eee;
+            transition: 0.3s;
+        }
+
+        .impact-title {
+            font-size: 0.8rem;
+            color: #777;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .impact-val {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #333;
+        }
+
+        input[type=range] {
+            width: 100%;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="logo-area"><i class="fa-solid fa-chess"></i> AgriDSS Strateji Merkezi</div>
+    </header>
+
+    <nav class="main-nav">
+        <ul>
+            <li><a href="/"><i class="fa-solid fa-house"></i> Ana Sayfa</a></li>
+            <li><a href="/barajlar"><i class="fa-solid fa-water"></i> Barajlar</a></li>
+            <li><a href="/tarlalar"><i class="fa-solid fa-list-check"></i> Envanter</a></li>
+            <li class="active"><a href="/planlama"><i class="fa-solid fa-chart-line"></i> Planlama</a></li>
+            <li><a href="/harita"><i class="fa-solid fa-map-location-dot"></i> CBS Harita</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-banner">
+        <div>
+            <h1 class="page-title"><i class="fa-solid fa-chart-pie"></i> Bölgesel Karar Destek Sistemi</h1>
+            <p style="color:#e8f5e9; margin-top:5px; opacity:0.9;">TÜİK verilerine dayalı hasıla, su kullanımı ve makro planlama.</p>
+        </div>
+        <button class="sim-btn" onclick="document.getElementById('simulator').scrollIntoView({behavior: 'smooth'})">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Simülasyonu Başlat
+        </button>
+    </div>
+
+    <main>
+        <div class="filter-row">
+            <div class="filter-group">
+                <span class="filter-label">YÖNETİM BÖLGESİ</span>
+                <select class="filter-select" id="regionFilter">
+                    <option value="Tümü">Tüm Türkiye</option>
+                    <option value="Marmara">Marmara Bölgesi</option>
+                    <option value="Ege">Ege Bölgesi</option>
+                    <option value="Akdeniz">Akdeniz Bölgesi</option>
+                    <option value="İç Anadolu">İç Anadolu Bölgesi</option>
+                    <option value="Karadeniz">Karadeniz Bölgesi</option>
+                    <option value="Doğu Anadolu">Doğu Anadolu Bölgesi</option>
+                    <option value="Güneydoğu Anadolu">G.Doğu Anadolu Bölgesi</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">İL DETAYI (OPSİYONEL)</span>
+                <select class="filter-select" id="ilFilter" disabled>
+                    <option value="">Önce Bölge Seçiniz</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-title">Bölgesel Tarımsal Hasıla</div>
+                <div class="kpi-value" id="kpi-revenue">-- Mr</div>
+                <div class="kpi-sub">Tahmini 2024 Sonu</div>
+                <div class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+            </div>
+            <div class="kpi-card" style="background: #0277bd;">
+                <div class="kpi-title">Yıllık Su Kullanımı</div>
+                <div class="kpi-value" id="kpi-water">-- Mr m³</div>
+                <div class="kpi-sub">Tarımsal Sulama Tahmini</div>
+                <div class="kpi-icon"><i class="fa-solid fa-faucet-drip"></i></div>
+            </div>
+            <div class="kpi-card" style="background: #f9a825;">
+                <div class="kpi-title">Gıda Güvenliği Endeksi</div>
+                <div class="kpi-value">%84.2</div>
+                <div class="kpi-sub" style="color:black;"><i class="fa-solid fa-arrow-trend-up"></i> Yükselişte</div>
+                <div class="kpi-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            </div>
+            <div class="kpi-card" style="background: #c62828;">
+                <div class="kpi-title">Su Stres Seviyesi</div>
+                <div class="kpi-value" id="kpi-stress">%--</div>
+                <div class="kpi-sub"><i class="fa-solid fa-triangle-exclamation"></i> Orta-Yüksek Risk</div>
+                <div class="kpi-icon"><i class="fa-solid fa-droplet-slash"></i></div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-panel">
+                <div class="panel-header"><i class="fa-solid fa-map"></i> Arazi Dağılımı (Ürün Desen Haritası)</div>
+                <div style="height: 400px;"><canvas id="treeMapChart"></canvas></div>
+            </div>
+            <div class="chart-panel">
+                <div class="panel-header"><i class="fa-solid fa-chart-bubble"></i> Su Tüketimi vs Ekonomik Getiri Matrisi</div>
+                <div style="height: 400px;"><canvas id="bubbleChart"></canvas></div>
+            </div>
+        </div>
+
+        <div id="simulator" class="simulator-section">
+            <div class="panel-header" style="border:none;"><i class="fa-solid fa-sliders"></i> Üretim Deseni ve Politika Simülatörü</div>
+
+            <div class="sim-grid">
+                <div class="sim-controls">
+                    <div class="sim-info" id="sim-context-msg">
+                        <i class="fa-solid fa-circle-info"></i> <strong>Tüm Türkiye</strong> verileri üzerinden simülasyon yapıyorsunuz.
+                    </div>
+
+                    <label class="filter-label">HEDEF ÜRÜN SEÇİNİZ (Bölgeye Özel)</label>
+                    <select class="filter-select" id="simProductSelect">
+                    </select>
+
+                    <div style="margin-top:25px;">
+                        <label class="filter-label" style="display:flex; justify-content:space-between;">
+                            <span>EKİM ALANI MÜDAHALESİ</span>
+                            <span id="slider-area-val" style="color:#1976d2;">%0</span>
+                        </label>
+                        <input type="range" min="-50" max="50" value="0" id="slider-area">
+                        <small style="color:#999; display:block; margin-top:5px;">Mevcut ekili alanı artırın veya azaltın.</small>
+                    </div>
+
+                    <div style="margin-top:25px;">
+                        <label class="filter-label" style="display:flex; justify-content:space-between;">
+                            <span>İKLİM/VERİM SENARYOSU</span>
+                            <span id="slider-yield-val" style="color:#f9a825;">Normal</span>
+                        </label>
+                        <input type="range" min="-30" max="20" value="0" id="slider-yield">
+                        <small style="color:#999; display:block; margin-top:5px;">Kuraklık veya verimli sezon etkisi.</small>
+                    </div>
+                </div>
+
+                <div class="sim-visuals">
+                    <h4 style="margin:0; color:#555;">Tahmini Makro Etkiler</h4>
+
+                    <div style="display:flex; gap:15px; margin-top:15px;">
+                        <div class="impact-card">
+                            <div class="impact-title">TOPLAM ÜRETİM FARKI</div>
+                            <div class="impact-val" id="res-prod">0 Ton</div>
+                        </div>
+                        <div class="impact-card">
+                            <div class="impact-title">EKONOMİK HASILA FARKI</div>
+                            <div class="impact-val" id="res-money">0 ₺</div>
+                        </div>
+                        <div class="impact-card">
+                            <div class="impact-title">SU BÜTÇESİ DEĞİŞİMİ</div>
+                            <div class="impact-val" id="res-water">0 m³</div>
+                        </div>
+                    </div>
+
+                    <div style="flex:1; position:relative; min-height:200px; margin-top:20px;">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

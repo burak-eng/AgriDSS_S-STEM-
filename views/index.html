@@ -1,0 +1,493 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>AgriDSS - Ana Yönetim Paneli</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* --- GENEL TEMA --- */
+        body {
+            background-color: #f0f2f5;
+            color: #2c3e50;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+        }
+
+        .main-header {
+            background-color: #1e4d2b;
+            color: #fff;
+            padding: 15px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .main-nav {
+            background-color: #1e4d2b;
+            padding: 0 40px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+            .main-nav ul {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+                display: flex;
+                gap: 30px;
+            }
+
+            .main-nav a {
+                text-decoration: none;
+                color: rgba(255,255,255,0.8);
+                font-weight: 600;
+                font-size: 0.95rem;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 18px 0;
+                border-bottom: 3px solid transparent;
+                transition: all 0.3s ease;
+            }
+
+                .main-nav a:hover, .main-nav li.active a {
+                    color: #fff;
+                    border-bottom-color: #4caf50;
+                }
+
+        .page-banner {
+            background-color: #1e4d2b;
+            padding: 20px 50px 40px 50px;
+            color: white;
+            margin-bottom: -20px;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #fff;
+        }
+
+        .last-update {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-top: 5px;
+            display: block;
+        }
+
+        main {
+            padding: 0 50px 30px 50px;
+            max-width: 1600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 20px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border: 1px solid #eee;
+        }
+
+        .filter-group {
+            flex: 1;
+        }
+
+        .filter-label {
+            display: block;
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .custom-select {
+            width: 100%;
+            background: #f9f9f9;
+            border: 1px solid #ccc;
+            color: #333;
+            padding: 12px 15px;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .data-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-head {
+            background: #fdfdfd;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #2c3e50;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .price-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .price-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            border-left: 4px solid transparent;
+            transition: 0.3s;
+        }
+
+            .price-item.up {
+                border-left-color: #2e7d32;
+            }
+
+            .price-item.down {
+                border-left-color: #c62828;
+            }
+
+        .p-label {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+            display: block;
+            font-weight: 600;
+        }
+
+        .p-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #2c3e50;
+            display: block;
+        }
+
+        .p-trend {
+            font-size: 0.85rem;
+            margin-top: 5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .text-up {
+            color: #2e7d32;
+        }
+
+        .text-down {
+            color: #c62828;
+        }
+
+        .text-muted {
+            color: #7f8c8d;
+        }
+
+        .highlight-card {
+            background: linear-gradient(135deg, #1e4d2b 0%, #2e7d32 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(30, 77, 43, 0.3);
+        }
+
+        .highlight-bg-icon {
+            position: absolute;
+            right: -20px;
+            bottom: -30px;
+            font-size: 9rem;
+            color: rgba(255,255,255,0.1);
+            transform: rotate(-15deg);
+        }
+
+        .h-title {
+            color: #a5d6a7;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .h-product {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .h-desc {
+            color: #e8f5e9;
+            font-size: 1.05rem;
+            max-width: 85%;
+            line-height: 1.6;
+        }
+
+        .cost-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+            .cost-row:last-child {
+                border-bottom: none;
+            }
+
+        .cost-name {
+            color: #34495e;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .cost-val {
+            font-weight: 700;
+            color: #2c3e50;
+            font-size: 1rem;
+        }
+
+        .chart-section {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 30px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .risk-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .risk-low {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="logo-area"><i class="fa-solid fa-seedling"></i> AgriDSS Pro</div>
+    </header>
+
+    <nav class="main-nav">
+        <ul>
+            <li class="active"><a href="/"><i class="fa-solid fa-house"></i> Ana Sayfa</a></li>
+            <li><a href="/barajlar"><i class="fa-solid fa-water"></i> Barajlar</a></li>
+            <li><a href="/tarlalar"><i class="fa-solid fa-list-check"></i> Envanter</a></li>
+            <li><a href="/planlama"><i class="fa-solid fa-chart-line"></i> Planlama</a></li>
+            <li><a href="/harita"><i class="fa-solid fa-map-location-dot"></i> CBS Harita</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-banner">
+        <h1 class="page-title"><i class="fa-solid fa-crosshairs"></i> Bölge Yönetim Paneli</h1>
+        <span class="last-update"><i class="fa-regular fa-clock"></i> Kaynak: TÜİK & TMO </span>
+    </div>
+
+    <main>
+        <div class="filter-container">
+            <div class="filter-group">
+                <span class="filter-label">Bölge Seçimi</span>
+                <select class="custom-select" id="bolgeSelect" onchange="handleRegionChange()">
+                    <option value="Tüm">Tüm Türkiye (Genel Bakış)</option>
+                    <option value="Marmara">Marmara Bölgesi</option>
+                    <option value="Ege">Ege Bölgesi</option>
+                    <option value="Akdeniz">Akdeniz Bölgesi</option>
+                    <option value="İç Anadolu">İç Anadolu Bölgesi</option>
+                    <option value="Karadeniz">Karadeniz Bölgesi</option>
+                    <option value="Doğu Anadolu">Doğu Anadolu Bölgesi</option>
+                    <option value="Güneydoğu Anadolu">G.Doğu Anadolu Bölgesi</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">İl Detayı</span>
+                <select class="custom-select" id="ilSelect" onchange="updateDashboard()" disabled>
+                    <option value="">Önce Bölge Seçiniz</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="highlight-card" id="highlightCard">
+            <i class="fa-solid fa-wheat-awn highlight-bg-icon" id="hIcon"></i>
+            <div style="position: relative; z-index: 1;">
+                <div class="h-title" id="hRegion">TÜRKİYE GENELİ</div>
+                <div class="h-product" id="hProduct">HUBUBAT & ENDÜSTRİ BİTKİLERİ</div>
+                <div class="h-desc" id="hDesc">
+                    2025 yılı genelinde buğday üretimi %5 azalırken, yağlı tohumlarda %15 artış gözlemlendi.
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="data-card">
+                <div class="card-head">
+                    <h3 class="card-title"><i class="fa-solid fa-coins" style="color:#f57f17;"></i> Bölgesel Ürün Fiyat Endeksi</h3>
+                    <span class="risk-badge risk-low" id="marketRiskBadge">Piyasa Stabil</span>
+                </div>
+                <div class="card-body">
+                    <div class="price-list" id="priceList"></div>
+                </div>
+            </div>
+            <div class="data-card">
+                <div class="card-head">
+                    <h3 class="card-title"><i class="fa-solid fa-file-invoice-dollar" style="color:#c62828;"></i> Girdi Maliyetleri (TÜİK)</h3>
+                </div>
+                <div class="card-body">
+                    <div id="costList"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <div class="data-card">
+                <div class="card-head">
+                    <h3 class="card-title"><i class="fa-solid fa-cloud-showers-heavy" style="color:#1976d2;"></i> İklim ve Yağış Rejimi (mm)</h3>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="climateChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="data-card">
+                <div class="card-head">
+                    <h3 class="card-title"><i class="fa-solid fa-glass-water-droplet" style="color:#0288d1;"></i> Su Rezerv Durumu (%)</h3>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="waterChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const baseCosts = {
+            mazot: { name: "Mazot (Lt)", val: 44.15, unit: "₺", icon: "fa-gas-pump" },
+            gubre: { name: "Üre Gübresi (Ton)", val: 14500, unit: "₺", icon: "fa-flask" },
+            ilac: { name: "Zirai İlaç (Ort)", val: 850, unit: "₺/Lt", icon: "fa-prescription-bottle" },
+            isci: { name: "Mevsimlik İşçi (Gün)", val: 1100, unit: "₺", icon: "fa-users" },
+            elek: { name: "Tarımsal Elektrik", val: 2.45, unit: "₺/kWh", icon: "fa-bolt" }
+        };
+
+        const regionData = {
+            "Tüm": { top: "Hububat", icon: "fa-wheat-awn", desc: "Genel rekolte beklentisi 19.5M ton. Kuraklık riski İç Anadolu'da devam ediyor.", products: [{ n: "Ekmeklik Buğday", v: 11.50, t: 2.1, s: "up" }, { n: "Mısır (TMO)", v: 9.40, t: -0.5, s: "down" }, { n: "Pamuk (Lif)", v: 48.00, t: 1.2, s: "up" }, { n: "Ayçiçeği", v: 18.20, t: 3.5, s: "up" }], rain: [45, 50, 60, 40, 30, 20], water: [50, 55, 58, 52, 45, 40] },
+            "Marmara": { top: "Ayçiçeği", icon: "fa-sun", desc: "Trakya bölgesinde Ayçiçeği ekim alanlarında %5 artış var. Verim yüksek.", products: [{ n: "Ayçiçeği (%40 Yağ)", v: 18.50, t: 4.2, s: "up" }, { n: "Çeltik (Osmancık)", v: 24.00, t: 1.5, s: "up" }, { n: "Kanola", v: 16.20, t: 0.8, s: "up" }, { n: "Buğday (Yemlik)", v: 10.80, t: -1.0, s: "down" }], rain: [80, 70, 60, 50, 40, 30], water: [60, 65, 70, 65, 55, 50] },
+            "Ege": { top: "Zeytin & Zeytinyağı", icon: "fa-bottle-droplet", desc: "2024 'Var Yılı'. Zeytin rekoltesinde %130 artış bekleniyor. Fiyatlar dengeleniyor.", products: [{ n: "Sızma Yağ (Lt)", v: 280.00, t: -5.0, s: "down" }, { n: "Çekirdeksiz Üzüm", v: 35.00, t: 2.5, s: "up" }, { n: "Pamuk (Ege Std)", v: 49.50, t: 1.8, s: "up" }, { n: "Tütün", v: 140.00, t: 5.0, s: "up" }], rain: [70, 60, 40, 20, 10, 5], water: [30, 25, 20, 15, 10, 8] },
+            "Karadeniz": { top: "Fındık & Çay", icon: "fa-leaf", desc: "Fındık ihracat fiyatları 130 TL bandında. Çayda 3. sürgün verimi yüksek.", products: [{ n: "Fındık (Giresun)", v: 135.00, t: 1.2, s: "up" }, { n: "Yaş Çay", v: 19.00, t: 0.0, s: "neutral" }, { n: "Mısır (Silaj)", v: 2.80, t: 3.0, s: "up" }, { n: "Kivi", v: 25.00, t: 4.5, s: "up" }], rain: [120, 110, 100, 90, 80, 70], water: [90, 92, 95, 90, 88, 85] },
+            "İç Anadolu": { top: "Hububat", icon: "fa-wheat-awn", desc: "Kuraklık riski devam ediyor. Arpa ve Buğdayda rekolte kaybı %10 civarında.", products: [{ n: "Makarnalık Buğday", v: 12.80, t: 2.5, s: "up" }, { n: "Arpa", v: 8.50, t: 1.0, s: "up" }, { n: "Şeker Pancarı", v: 2.10, t: 0.0, s: "neutral" }, { n: "Patates", v: 14.00, t: -8.0, s: "down" }], rain: [30, 35, 25, 20, 15, 5], water: [35, 30, 28, 25, 20, 15] },
+            "Akdeniz": { top: "Narenciye & Sera", icon: "fa-lemon", desc: "Narenciyede %30 rekolte kaybı var (Sıcaklık stresi). Örtü altı sebze fiyatları yüksek.", products: [{ n: "Mısır (Çukurova)", v: 9.60, t: -0.2, s: "down" }, { n: "Limon (Yatak)", v: 18.00, t: 15.0, s: "up" }, { n: "Soya", v: 16.50, t: 2.0, s: "up" }, { n: "Yer Fıstığı", v: 65.00, t: 3.5, s: "up" }], rain: [80, 70, 30, 10, 5, 0], water: [75, 70, 65, 60, 55, 50] },
+            "Güneydoğu Anadolu": { top: "Antep Fıstığı & Pamuk", icon: "fa-basket-shopping", desc: "2024 Fıstık için 'Var Yılı'. Rekolte rekor seviyede (%117 artış). Kırmızı Mercimek stabil.", products: [{ n: "Antep Fıstığı", v: 260.00, t: -10.0, s: "down" }, { n: "Kırmızı Mercimek", v: 22.00, t: 1.5, s: "up" }, { n: "Pamuk (G.Doğu)", v: 47.50, t: 0.5, s: "up" }, { n: "Durum Buğdayı", v: 13.00, t: 2.0, s: "up" }], rain: [30, 25, 15, 5, 0, 0], water: [40, 35, 30, 25, 20, 15] },
+            "Doğu Anadolu": { top: "Kayısı & Yem Bitkileri", icon: "fa-carrot", desc: "Malatya Kayısısında don hasarı yok. Büyükbaş hayvancılık için yem bitkisi talebi yüksek.", products: [{ n: "Kuru Kayısı", v: 180.00, t: 5.0, s: "up" }, { n: "Yonca (Balya)", v: 6.50, t: 3.0, s: "up" }, { n: "Buğday", v: 11.20, t: 0.5, s: "up" }, { n: "Et (Karkas)", v: 380.00, t: 4.0, s: "up" }], rain: [50, 60, 55, 45, 35, 25], water: [80, 75, 70, 65, 60, 55] }
+        };
+
+        const sehirler = { "Marmara": ["Edirne", "Tekirdağ", "Balıkesir", "Çanakkale", "Bursa"], "Ege": ["İzmir", "Manisa", "Aydın", "Denizli", "Muğla"], "Akdeniz": ["Adana", "Antalya", "Mersin", "Hatay", "Osmaniye"], "İç Anadolu": ["Konya", "Ankara", "Eskişehir", "Yozgat", "Sivas"], "Karadeniz": ["Ordu", "Giresun", "Trabzon", "Samsun", "Rize"], "Güneydoğu Anadolu": ["Şanlıurfa", "Gaziantep", "Diyarbakır", "Mardin"], "Doğu Anadolu": ["Malatya", "Erzurum", "Van", "Elazığ"] };
+
+        let climateChart, waterChart;
+
+        function initCharts() {
+            const ctx1 = document.getElementById('climateChart').getContext('2d');
+            climateChart = new Chart(ctx1, { type: 'bar', data: { labels: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz'], datasets: [{ label: 'Yağış (mm)', data: [], backgroundColor: '#4caf50', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } } });
+            const ctx2 = document.getElementById('waterChart').getContext('2d');
+            waterChart = new Chart(ctx2, { type: 'line', data: { labels: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz'], datasets: [{ label: 'Doluluk (%)', data: [], borderColor: '#29b6f6', backgroundColor: 'rgba(41, 182, 246, 0.15)', fill: true, tension: 0.4 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } } });
+        }
+
+        function handleRegionChange() {
+            const region = document.getElementById('bolgeSelect').value;
+            const ilSelect = document.getElementById('ilSelect');
+            ilSelect.innerHTML = region === "Tüm" ? '<option value="">Önce Bölge Seçiniz</option>' : '<option value="Genel">Bölge Geneli</option>';
+            ilSelect.disabled = (region === "Tüm");
+            if (region !== "Tüm" && sehirler[region]) { sehirler[region].forEach(il => { const opt = document.createElement('option'); opt.value = il; opt.innerText = il; ilSelect.appendChild(opt); }); }
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            const region = document.getElementById('bolgeSelect').value;
+            const il = document.getElementById('ilSelect').value;
+            const data = regionData[region];
+            document.getElementById('hRegion').innerText = (il && il !== "Genel") ? `${il.toUpperCase()} / ${region.toUpperCase()}` : region.toUpperCase();
+            document.getElementById('hProduct').innerText = data.top;
+            document.getElementById('hDesc').innerHTML = data.desc;
+            document.getElementById('hIcon').className = `fa-solid ${data.icon} highlight-bg-icon`;
+
+            const priceList = document.getElementById('priceList'); priceList.innerHTML = "";
+            data.products.forEach(p => { const arrow = p.s === "up" ? '<i class="fa-solid fa-arrow-trend-up"></i>' : (p.s === "down" ? '<i class="fa-solid fa-arrow-trend-down"></i>' : '<i class="fa-solid fa-minus"></i>'); const tClass = p.s === "up" ? "text-up" : (p.s === "down" ? "text-down" : "text-muted"); priceList.innerHTML += `<div class="price-item ${p.s}"><span class="p-label">${p.n}</span><span class="p-value">${p.v.toFixed(2)} ₺</span><div class="p-trend ${tClass}">${arrow} %${Math.abs(p.t)}</div></div>`; });
+
+            const costList = document.getElementById('costList'); costList.innerHTML = "";
+            let laborCost = baseCosts.isci.val; if (region === "Karadeniz" || region === "Güneydoğu Anadolu") laborCost += 200;
+            Object.keys(baseCosts).forEach(k => { let c = baseCosts[k]; let val = k === 'isci' ? laborCost : c.val; costList.innerHTML += `<div class="cost-row"><div class="cost-name"><i class="fa-solid ${c.icon}" style="width:20px; color:#1e4d2b;"></i> ${c.name}</div><div class="cost-val">${val.toLocaleString()} ${c.unit}</div></div>`; });
+
+            let rData = [...data.rain]; let wData = [...data.water];
+            if (il && il !== "Genel") { const noise = il.length % 3; rData = rData.map(v => v + (Math.random() * 20 - 10)); wData = wData.map(v => Math.min(100, Math.max(0, v - (noise * 5)))); }
+            climateChart.data.datasets[0].data = rData; climateChart.update();
+            waterChart.data.datasets[0].data = wData; waterChart.update();
+        }
+
+        window.onload = () => { initCharts(); updateDashboard(); };
+    </script>
+</body>
+</html>
