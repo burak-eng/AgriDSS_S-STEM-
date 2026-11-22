@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <title>AgriDSS - Barajlar ve Su Yönetimi</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
     <link rel="stylesheet" href="/css/style.css">
 
     <style>
@@ -16,56 +14,6 @@
             font-family: 'Segoe UI', sans-serif;
             margin: 0;
         }
-
-        .main-header {
-            background-color: #1e4d2b;
-            color: #fff;
-            padding: 15px 40px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-
-        .logo-area {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 1.4rem;
-            font-weight: 700;
-        }
-
-        .main-nav {
-            background-color: #1e4d2b;
-            padding: 0 40px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
-
-            .main-nav ul {
-                list-style: none;
-                padding: 0;
-                margin: 0;
-                display: flex;
-                gap: 30px;
-            }
-
-            .main-nav a {
-                text-decoration: none;
-                color: rgba(255,255,255,0.8);
-                font-weight: 600;
-                font-size: 0.95rem;
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                padding: 18px 0;
-                border-bottom: 3px solid transparent;
-                transition: all 0.3s ease;
-            }
-
-                .main-nav a:hover, .main-nav li.active a {
-                    color: #fff;
-                    border-bottom-color: #4caf50;
-                }
 
         .page-banner {
             background-color: #1e4d2b;
@@ -323,7 +271,6 @@
             color: #2e7d32;
         }
 
-        /* Yeni Ekleme Butonu Stili */
         .btn-ekle {
             background-color: #2e7d32;
             color: white;
@@ -338,127 +285,141 @@
                 background-color: #1b5e20;
             }
     </style>
+    <script src="/js/oturum.js"></script>
 </head>
 <body>
 
-    <header class="main-header">
-        <div class="logo-area"><i class="fa-solid fa-water"></i> AgriDSS Su Yönetimi</div>
-    </header>
-
-    <nav class="main-nav">
+    <!-- SOL MENÜ BAŞLANGICI -->
+    <div class="sidebar">
+        <div class="logo-details">
+            <i class="fa-solid fa-seedling"></i>
+            <span class="logo_name">AgriDSS Pro</span>
+        </div>
         <ul>
-            <li><a href="/"><i class="fa-solid fa-house"></i> Ana Sayfa</a></li>
-            <li class="active"><a href="/barajlar"><i class="fa-solid fa-water"></i> Barajlar</a></li>
-            <li><a href="/tarlalar"><i class="fa-solid fa-list-check"></i> Envanter</a></li>
-            <li><a href="/planlama"><i class="fa-solid fa-chart-line"></i> Planlama</a></li>
-            <li><a href="/harita"><i class="fa-solid fa-map-location-dot"></i> CBS Harita</a></li>
+            <li>
+                <a href="/"><i class="fa-solid fa-house"></i> Ana Sayfa</a>
+            </li>
+            <li class="active">
+                <a href="/barajlar"><i class="fa-solid fa-water"></i> Barajlar</a>
+            </li>
+            <li>
+                <a href="/tarlalar"><i class="fa-solid fa-list-check"></i> Envanter</a>
+            </li>
+            <li>
+                <a href="/planlama"><i class="fa-solid fa-chart-line"></i> Planlama</a>
+            </li>
+            <li><a href="/gecmis-test"><i class="fa-solid fa-clock-rotate-left"></i> Geçmiş Sezon Testi</a></li>
+            <li>
+                <a href="/harita"><i class="fa-solid fa-map-location-dot"></i> CBS Harita</a>
+            </li>
         </ul>
-    </nav>
-
-    <div class="page-banner">
-        <h1 class="page-title"><i class="fa-solid fa-chart-simple"></i> Baraj Doluluk Raporu</h1>
     </div>
+    <!-- SOL MENÜ BİTİŞİ -->
+    <!-- ANA İÇERİK SARMALAYICISI -->
+    <div class="home-section">
 
-    <main>
-        <div class="filter-container">
-            <div class="filter-group">
-                <span class="filter-label"><i class="fa-solid fa-map-location-dot"></i> BÖLGE SEÇİNİZ</span>
-                <select id="bolgeFilter" class="filter-select" onchange="handleRegionChange()">
-                    <option value="Tümü">Tüm Türkiye</option>
-                    <option value="Marmara">Marmara</option>
-                    <option value="Ege">Ege</option>
-                    <option value="Akdeniz">Akdeniz</option>
-                    <option value="İç Anadolu">İç Anadolu</option>
-                    <option value="Karadeniz">Karadeniz</option>
-                    <option value="Doğu Anadolu">Doğu Anadolu</option>
-                    <option value="Güneydoğu Anadolu">G.Doğu Anadolu</option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <span class="filter-label"><i class="fa-solid fa-city"></i> İL SEÇİNİZ</span>
-                <select id="ilFilter" class="filter-select" onchange="updateView()" disabled>
-                    <option value="">Önce Bölge Seçiniz</option>
-                </select>
-            </div>
-            <div class="filter-group" style="justify-content: flex-end;">
-                <button class="btn-ekle" onclick="yeniBarajModalAc()">+ Yeni Baraj Ekle</button>
-            </div>
+        <div class="page-banner">
+            <h1 class="page-title"><i class="fa-solid fa-chart-simple"></i> Baraj Doluluk Raporu</h1>
         </div>
 
-        <div class="metric-row">
-            <div class="metric-card">
-                <div class="metric-info"><h3>Ortalama Doluluk</h3><p id="avgFill">%--</p></div>
-                <i class="fa-solid fa-percent metric-icon"></i>
+        <main>
+            <div class="filter-container">
+                <div class="filter-group">
+                    <span class="filter-label"><i class="fa-solid fa-map-location-dot"></i> BÖLGE SEÇİNİZ</span>
+                    <select id="bolgeFilter" class="filter-select" onchange="handleRegionChange()">
+                        <option value="Tümü">Tüm Türkiye</option>
+                        <option value="Marmara">Marmara</option>
+                        <option value="Ege">Ege</option>
+                        <option value="Akdeniz">Akdeniz</option>
+                        <option value="İç Anadolu">İç Anadolu</option>
+                        <option value="Karadeniz">Karadeniz</option>
+                        <option value="Doğu Anadolu">Doğu Anadolu</option>
+                        <option value="Güneydoğu Anadolu">G.Doğu Anadolu</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label"><i class="fa-solid fa-city"></i> İL SEÇİNİZ</span>
+                    <select id="ilFilter" class="filter-select" onchange="updateView()" disabled>
+                        <option value="">Önce Bölge Seçiniz</option>
+                    </select>
+                </div>
+                <div class="filter-group" style="justify-content: flex-end;">
+                    <button class="btn-ekle" onclick="yeniBarajModalAc()">+ Yeni Baraj Ekle</button>
+                </div>
             </div>
-            <div class="metric-card" style="border-left-color: #0288d1;">
-                <div class="metric-info"><h3>Aktif Sulama/Enerji Suyu</h3><p id="totalWater">-- hm³</p></div>
-                <i class="fa-solid fa-glass-water metric-icon" style="color: #0288d1;"></i>
-            </div>
-            <div class="metric-card" style="border-left-color: #f57c00;">
-                <div class="metric-info"><h3>Takip Edilen Baraj</h3><p id="totalDams">--</p></div>
-                <i class="fa-solid fa-bullseye metric-icon" style="color: #f57c00;"></i>
-            </div>
-        </div>
 
-        <div class="content-grid">
+            <div class="metric-row">
+                <div class="metric-card">
+                    <div class="metric-info"><h3>Ortalama Doluluk</h3><p id="avgFill">%--</p></div>
+                    <i class="fa-solid fa-percent metric-icon"></i>
+                </div>
+                <div class="metric-card" style="border-left-color: #0288d1;">
+                    <div class="metric-info"><h3>Aktif Sulama/Enerji Suyu</h3><p id="totalWater">-- hm³</p></div>
+                    <i class="fa-solid fa-glass-water metric-icon" style="color: #0288d1;"></i>
+                </div>
+                <div class="metric-card" style="border-left-color: #f57c00;">
+                    <div class="metric-info"><h3>Takip Edilen Baraj</h3><p id="totalDams">--</p></div>
+                    <i class="fa-solid fa-bullseye metric-icon" style="color: #f57c00;"></i>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h3 class="panel-title"><i class="fa-solid fa-chart-column" style="color:#1b5e20;"></i> Doluluk Seviyeleri (Kapasiteye Göre Artan)</h3>
+                    </div>
+                    <div class="panel-body" style="height: 400px;">
+                        <canvas id="barajChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel" style="border-top: 4px solid #c62828;">
+                    <div class="panel-head">
+                        <h3 class="panel-title" style="color: #c62828;"><i class="fa-solid fa-triangle-exclamation"></i> Kritik Risk (<%30)</h3>
+                    </div>
+                    <div class="panel-body" style="overflow-y: auto; max-height: 400px; padding:0;">
+                        <table class="risk-table">
+                            <thead>
+                                <tr><th>Baraj</th><th>İl</th><th>Doluluk</th></tr>
+                            </thead>
+                            <tbody id="riskTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
             <div class="panel">
                 <div class="panel-head">
-                    <h3 class="panel-title"><i class="fa-solid fa-chart-column" style="color:#1b5e20;"></i> Doluluk Seviyeleri (Kapasiteye Göre Artan)</h3>
+                    <h3 class="panel-title"><i class="fa-solid fa-list-check"></i> Tüm Sulama ve Enerji Barajları (İl İl)</h3>
                 </div>
-                <div class="panel-body" style="height: 400px;">
-                    <canvas id="barajChart"></canvas>
-                </div>
-            </div>
-
-            <div class="panel" style="border-top: 4px solid #c62828;">
-                <div class="panel-head">
-                    <h3 class="panel-title" style="color: #c62828;"><i class="fa-solid fa-triangle-exclamation"></i> Kritik Risk (<%30)</h3>
-                </div>
-                <div class="panel-body" style="overflow-y: auto; max-height: 400px; padding:0;">
-                    <table class="risk-table">
+                <div class="panel-body" style="padding:0;">
+                    <table class="full-table">
                         <thead>
-                            <tr><th>Baraj</th><th>İl</th><th>Doluluk</th></tr>
+                            <tr>
+                                <th>Baraj Adı</th>
+                                <th>Bölge</th>
+                                <th>İl</th>
+                                <th>Kapasite (hm³)</th>
+                                <th style="width: 25%;">Doluluk Durumu</th>
+                                <th>Amaç</th>
+                                <th style="width: 80px; text-align:center;">İşlem</th>
+                            </tr>
                         </thead>
-                        <tbody id="riskTableBody"></tbody>
+                        <tbody id="detailTableBody"></tbody>
                     </table>
                 </div>
             </div>
-        </div>
-
-        <div class="panel">
-            <div class="panel-head">
-                <h3 class="panel-title"><i class="fa-solid fa-list-check"></i> Tüm Sulama ve Enerji Barajları (İl İl)</h3>
-            </div>
-            <div class="panel-body" style="padding:0;">
-                <table class="full-table">
-                    <thead>
-                        <tr>
-                            <th>Baraj Adı</th>
-                            <th>Bölge</th>
-                            <th>İl</th>
-                            <th>Kapasite (hm³)</th>
-                            <th style="width: 25%;">Doluluk Durumu</th>
-                            <th>Amaç</th>
-                            <th style="width: 80px; text-align:center;">İşlem</th>
-                        </tr>
-                    </thead>
-                    <tbody id="detailTableBody"></tbody>
-                </table>
-            </div>
-        </div>
-    </main>
+        </main>
+    </div>
 
     <script src="/js/baraj.js"></script>
-
     <script>
         function yeniBarajModalAc() {
-            // Basit bir giriş yöntemi (İleride modal yapılabilir)
             const ad = prompt("Baraj Adı:");
             if (!ad) return;
             const kapasite = prompt("Kapasite (hm3):");
             const doluluk = prompt("Doluluk Oranı (%):");
 
-            // API'ye gönder
             fetch('/api/baraj-ekle', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

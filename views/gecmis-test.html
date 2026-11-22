@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriDSS | Geçmiş Sezon Testi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js/oturum.js"></script>
+    <style>
+        .kontrol { display:flex; flex-wrap:wrap; gap:18px; align-items:flex-end; background:#fff; padding:16px 20px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.06); margin-bottom:18px; }
+        .kontrol label { display:block; font-size:.78rem; color:#666; font-weight:600; margin-bottom:6px; text-transform:uppercase; }
+        .kontrol select, .kontrol input[type=range] { padding:8px; border:1px solid #ccd; border-radius:6px; min-width:200px; }
+        .kartlar { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:18px; }
+        .kart { background:#fff; border-radius:10px; padding:14px 18px; border-left:5px solid #2e7d32; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+        .kart small { color:#777; font-size:.75rem; text-transform:uppercase; }
+        .kart b { display:block; font-size:1.7rem; color:#1e4d2b; margin-top:4px; }
+        .kart span { font-size:.8rem; color:#666; }
+        .panel2 { background:#fff; border-radius:10px; padding:18px 20px; box-shadow:0 2px 8px rgba(0,0,0,.06); margin-bottom:18px; }
+        .panel2 h3 { margin:0 0 12px; color:#1e4d2b; font-size:1.05rem; }
+        table.t { width:100%; border-collapse:collapse; font-size:.88rem; }
+        table.t th, table.t td { padding:8px 10px; border-bottom:1px solid #eee; text-align:left; }
+        table.t th { background:#f6f8f6; color:#444; }
+        .neg { color:#c62828; } .poz { color:#2e7d32; }
+        .bar { height:10px; background:#e8f5e9; border-radius:5px; overflow:hidden; min-width:120px; }
+        .bar > div { height:100%; background:#2e7d32; }
+        .not { font-size:.82rem; color:#555; line-height:1.6; background:#fffde7; border-left:4px solid #f9a825; padding:12px 16px; border-radius:6px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo-details"><i class="fa-solid fa-seedling"></i><span class="logo_name">AgriDSS Pro</span></div>
+        <ul>
+            <li><a href="/"><i class="fa-solid fa-house"></i> Ana Sayfa</a></li>
+            <li><a href="/barajlar"><i class="fa-solid fa-water"></i> Barajlar</a></li>
+            <li><a href="/tarlalar"><i class="fa-solid fa-list-check"></i> Envanter</a></li>
+            <li><a href="/planlama"><i class="fa-solid fa-chart-line"></i> Planlama</a></li>
+            <li class="active"><a href="/gecmis-test"><i class="fa-solid fa-clock-rotate-left"></i> Geçmiş Sezon Testi</a></li>
+            <li><a href="/harita"><i class="fa-solid fa-map-location-dot"></i> CBS Harita</a></li>
+        </ul>
+    </div>
+
+    <div class="home-section">
+        <div class="page-banner" style="background-color:#37474f;">
+            <h1 class="page-title"><i class="fa-solid fa-clock-rotate-left"></i> Geçmiş Sezon Testi</h1>
+            <span class="last-update" id="kaynak"></span>
+        </div>
+        <main>
+            <div class="kontrol">
+                <div>
+                    <label for="tip">Tarım tipi</label>
+                    <select id="tip">
+                        <option value="kuru">Kuru tarım (buğday, arpa, nohut, mercimek, ayçiçeği)</option>
+                        <option value="sulu">Sulu tarım (mısır, şeker pancarı, patates, domates)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="maliyet">Maliyet varsayımı: <span id="maliyetVal">%100</span></label>
+                    <input type="range" id="maliyet" min="0.7" max="1.3" step="0.05" value="1">
+                </div>
+                <div style="font-size:.82rem; color:#666; max-width:420px;">
+                    Her yıl için model yalnızca <b>o yıldan önceki</b> verilerle karar verir; sonuç o yılın
+                    <b>gerçekleşen</b> verim ve fiyatıyla ölçülür. Tutarlar <span id="refYil"></span> TL'sine çevrilmiştir.
+                </div>
+            </div>
+
+            <div class="kartlar">
+                <div class="kart"><small>Test edilen dönem</small><b id="kDonem">-</b><span id="kYil"></span></div>
+                <div class="kart"><small>Tam isabet</small><b id="kIsabet">-</b><span>Modelin seçtiği ürün o yılın en kârlısı</span></div>
+                <div class="kart"><small>İlk ikide</small><b id="kIlk2">-</b><span>Seçilen ürün en kârlı 2 ürün arasında</span></div>
+                <div class="kart"><small>Sıralama uyumu</small><b id="kSpear">-</b><span>Spearman (1 = tahmin sırası birebir doğru)</span></div>
+            </div>
+
+            <div class="panel2">
+                <h3><i class="fa-solid fa-ranking-star"></i> Stratejilerin karşılaştırması (yıllık ortalama net kâr, TL/dekar)</h3>
+                <table class="t"><thead><tr><th>Strateji</th><th>Açıklama</th><th>Ort. net kâr</th><th>Tavana göre</th><th></th></tr></thead>
+                    <tbody id="stratejiTablo"></tbody></table>
+            </div>
+
+            <div class="panel2">
+                <h3><i class="fa-solid fa-chart-line"></i> Yıllara göre net kâr (TL/dekar, reel)</h3>
+                <div style="height:340px;"><canvas id="grafik"></canvas></div>
+            </div>
+
+            <div class="panel2">
+                <h3><i class="fa-solid fa-table"></i> Yıl yıl kararlar</h3>
+                <table class="t"><thead><tr><th>Yıl</th><th>Model seçti</th><th>Gerçekte en kârlı</th><th>Model net</th><th>En iyi net</th><th>Sıralama uyumu</th></tr></thead>
+                    <tbody id="yilTablo"></tbody></table>
+            </div>
+
+            <div class="panel2">
+                <h3><i class="fa-solid fa-circle-info"></i> Varsayımlar ve sınırlar</h3>
+                <div class="not" id="notlar"></div>
+                <h3 style="margin-top:16px;">Referans maliyetler (dekar başına)</h3>
+                <table class="t"><thead><tr><th>Ürün</th><th>Maliyet (TL/da)</th><th>Yıl</th><th>Kaynak</th></tr></thead><tbody id="maliyetTablo"></tbody></table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const f = n => n == null ? '-' : Number(n).toLocaleString('tr-TR');
+        const sinif = n => n < 0 ? 'neg' : 'poz';
+        let grafik;
+
+        async function yukle() {
+            const tip = document.getElementById('tip').value;
+            const m = document.getElementById('maliyet').value;
+            document.getElementById('maliyetVal').textContent = '%' + Math.round(m * 100);
+            const d = await (await fetch(`/api/gecmis-test?tip=${tip}&maliyet=${m}`)).json();
+            if (!d.success) { alert(d.message); return; }
+
+            document.getElementById('kaynak').textContent = 'Kaynak: ' + d.kaynak;
+            document.getElementById('refYil').textContent = d.referans_yil;
+            document.getElementById('kDonem').textContent = d.donem;
+            document.getElementById('kYil').textContent = d.yil_sayisi + ' sezon · ' + d.urunler.join(', ');
+            document.getElementById('kIsabet').textContent = '%' + d.ozet.isabet_orani;
+            document.getElementById('kIlk2').textContent = '%' + d.ozet.ilk_iki_orani;
+            document.getElementById('kSpear').textContent = d.ozet.ort_spearman;
+
+            document.getElementById('stratejiTablo').innerHTML = d.ozet.stratejiler.map(s => `
+                <tr${s.ad === 'AgriDSS modeli' ? ' style="background:#f1f8e9; font-weight:600;"' : ''}>
+                    <td>${esc(s.ad)}</td><td style="color:#666;">${esc(s.aciklama)}</td>
+                    <td class="${sinif(s.ort_net_reel)}">${f(s.ort_net_reel)} ₺</td>
+                    <td>${s.tavana_gore_yuzde == null ? '-' : '%' + s.tavana_gore_yuzde}</td>
+                    <td><div class="bar"><div style="width:${Math.max(0, Math.min(100, s.tavana_gore_yuzde || 0))}%"></div></div></td>
+                </tr>`).join('');
+
+            document.getElementById('yilTablo').innerHTML = d.yillar.map(y => `
+                <tr>
+                    <td>${y.yil}</td>
+                    <td>${esc(y.model.urun)} ${y.isabet ? '✅' : (y.ilk_ikide ? '🟡' : '❌')}</td>
+                    <td>${esc(y.en_iyi.urun)}</td>
+                    <td class="${sinif(y.model.net_reel)}">${f(y.model.net_reel)} ₺</td>
+                    <td class="${sinif(y.en_iyi.net_reel)}">${f(y.en_iyi.net_reel)} ₺</td>
+                    <td>${y.spearman}</td>
+                </tr>`).join('');
+
+            document.getElementById('maliyetTablo').innerHTML = d.maliyetler.map(m => `
+                <tr><td>${esc(m.urun_adi)}</td><td>${f(m.maliyet_tl_da)}</td><td>${m.referans_yil}</td><td>${esc(m.kaynak)}</td></tr>`).join('');
+
+            document.getElementById('notlar').innerHTML = `
+                • Veri <b>Türkiye ortalamasıdır</b> (il/ilçe değil). Gerçek tarla kararları yerel su, toprak ve iklime bağlıdır; bu test sadece modelin <b>ekonomik tahmin</b> kısmını sınar.<br>
+                • Maliyetlerin yıllar içindeki değişimi tarım üretici fiyat endeksiyle tahmin edilmiştir; yıllık gerçek maliyet serisi kamuya açık bulunamadı.<br>
+                • Buğday dışındaki referans maliyetler <b>tahmindir</b>. Sonuçlar maliyete duyarlıdır, kaydırıcıyla deneyin (özellikle sulu tarımda).<br>
+                • Ekim nöbeti test dışıdır: model aynı ürünü art arda seçebilir, tarlada bu uygulanamaz.<br>
+                • Pamuk, FAOSTAT'ta 1997 sonrası fiyat verisi olmadığı için dahil edilmedi.`;
+
+            const ds = (label, renk, veri, kesik) => ({ label, data: veri, borderColor: renk, backgroundColor: renk, borderDash: kesik ? [6, 4] : [], tension: .25, pointRadius: 2, borderWidth: 2 });
+            const yillar = d.yillar.map(y => y.yil);
+            const setler = [
+                ds('AgriDSS modeli', '#2e7d32', d.yillar.map(y => y.model.net_reel)),
+                ds('Geçen yılın kazananı', '#1565c0', d.yillar.map(y => y.gecen_yili_takip && y.gecen_yili_takip.net_reel)),
+                ds(d.ozet.stratejiler[2].ad, '#ef6c00', d.yillar.map(y => y.geleneksel && y.geleneksel.net_reel)),
+                ds('Tavan', '#9e9e9e', d.yillar.map(y => y.en_iyi.net_reel), true)
+            ];
+            if (grafik) grafik.destroy();
+            grafik = new Chart(document.getElementById('grafik'), {
+                type: 'line', data: { labels: yillar, datasets: setler },
+                options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+                    plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${f(c.parsed.y)} ₺/da` } } },
+                    scales: { y: { ticks: { callback: v => f(v) } } } }
+            });
+        }
+        document.getElementById('tip').addEventListener('change', yukle);
+        document.getElementById('maliyet').addEventListener('change', yukle);
+        document.getElementById('maliyet').addEventListener('input', e => document.getElementById('maliyetVal').textContent = '%' + Math.round(e.target.value * 100));
+        yukle();
+    </script>
+</body>
+</html>

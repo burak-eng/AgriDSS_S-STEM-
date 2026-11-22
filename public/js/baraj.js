@@ -29,11 +29,11 @@ function fetchVerileriGetir() {
                 id: b.id,  // Silme işlemi için ID şart
                 ad: b.baraj_adi,
                 // Eğer veritabanında şehir/bölge boşsa varsayılan ata
-                bolge: "Genel",
+                bolge: b.bolge || "Genel",
                 il: b.sehir || "Belirtilmemiş",
-                kapasite: b.kapasite,
-                doluluk: b.doluluk_orani,
-                amac: "Su Yönetimi"
+                kapasite: Number(b.kapasite) || 0,
+                doluluk: Number(b.doluluk_orani) || 0,
+                amac: b.tipi || "Su Yönetimi"
             }));
 
             // Veriler geldi, sayfayı çiz
@@ -99,7 +99,7 @@ function renderPage(filterBolge, filterIl) {
             riskTable.innerHTML = "<tr><td colspan='3' style='text-align:center; padding:20px; color:#2e7d32;'>Riskli baraj bulunmuyor.</td></tr>";
         } else {
             riskyDams.forEach(b => {
-                riskTable.innerHTML += `<tr><td>${b.ad}</td><td>${b.il}</td><td class="risk-val">%${b.doluluk.toFixed(1)}</td></tr>`;
+                riskTable.innerHTML += `<tr><td>${esc(b.ad)}</td><td>${esc(b.il)}</td><td class="risk-val">%${b.doluluk.toFixed(1)}</td></tr>`;
             });
         }
     }
@@ -121,9 +121,9 @@ function renderPage(filterBolge, filterIl) {
 
             detailTable.innerHTML += `
                 <tr>
-                    <td style="font-weight:600;">${b.ad}</td>
-                    <td style="color:#666;">${b.bolge}</td>
-                    <td>${b.il}</td>
+                    <td style="font-weight:600;">${esc(b.ad)}</td>
+                    <td style="color:#666;">${esc(b.bolge)}</td>
+                    <td>${esc(b.il)}</td>
                     <td style="font-family:monospace; font-weight:bold;">${Number(b.kapasite).toLocaleString()}</td>
                     <td>
                         <div class="prog-wrapper">
@@ -133,10 +133,10 @@ function renderPage(filterBolge, filterIl) {
                             <span class="prog-val ${textClass}">%${b.doluluk.toFixed(1)}</span>
                         </div>
                     </td>
-                    <td style="font-size:0.85rem; color:#555;">${b.amac}</td>
+                    <td style="font-size:0.85rem; color:#555;">${esc(b.amac)}</td>
                     
                     <td style="text-align:center;">
-                        <button onclick="barajSil(${b.id})" style="background:none; border:none; cursor:pointer; color:#e74c3c;">
+                        <button onclick="barajSil(${Number(b.id)})" style="background:none; border:none; cursor:pointer; color:#e74c3c;">
                             <i class="fas fa-trash"></i>
                         </button>
                     </td>

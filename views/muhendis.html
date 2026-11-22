@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriDSS | Ziraat Mühendisi Paneli</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/panel.css">
+    <script src="/js/oturum.js"></script>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo-details"><i class="fa-solid fa-seedling"></i><span class="logo_name">AgriDSS Pro</span></div>
+        <ul></ul>
+    </div>
+
+    <div class="home-section">
+        <div class="pn-baslik" style="background:linear-gradient(120deg,#0d47a1,#1976d2);">
+            <div>
+                <h1><i class="fa-solid fa-user-gear"></i> Ziraat Mühendisi Paneli</h1>
+                <div class="alt">Çiftçileriniz, parselleri, toprak analizleri ve ekim önerileri</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn ikincil" onclick="modalAc('ciftciModal')"><i class="fa-solid fa-user-plus"></i> Çiftçi ekle</button>
+                <button class="btn ikincil" onclick="parselModalAc()"><i class="fa-solid fa-plus"></i> Parsel ekle</button>
+            </div>
+        </div>
+
+        <main class="pn-main">
+            <div class="pn-kartlar">
+                <div class="pn-kart mavi"><small>Çiftçi</small><b id="gCiftci">-</b></div>
+                <div class="pn-kart"><small>Parsel / Alan</small><b id="gParsel">-</b><span id="gAlan"></span></div>
+                <div class="pn-kart turuncu"><small>Toprak analizi gereken</small><b id="gAnaliz">-</b><span>Analizi yok veya 3 yıldan eski</span></div>
+                <div class="pn-kart kirmizi"><small>Hiçbir ürünün kâr etmediği</small><b id="gZarar">-</b><span>Saha ziyareti öncelikli</span></div>
+            </div>
+
+            <div class="pn-izgara" style="grid-template-columns: minmax(280px, 1fr) 2.2fr;">
+                <div class="pn-panel">
+                    <h3><span><i class="fa-solid fa-users"></i> Çiftçilerim</span></h3>
+                    <input id="ciftciAra" placeholder="Ara..." style="width:100%; padding:8px; border:1px solid #ccd; border-radius:6px; margin-bottom:8px; box-sizing:border-box;">
+                    <div id="ciftciListe"></div>
+                </div>
+                <div class="pn-panel">
+                    <h3><span><i class="fa-solid fa-layer-group"></i> <span id="parselBaslik">Tüm parseller</span></span>
+                        <button class="btn ikincil kucuk" id="tumunuGoster" style="display:none;" onclick="ciftciSec(null)">Tümünü göster</button></h3>
+                    <table class="pn-tablo"><thead><tr>
+                        <th>Parsel</th><th>Çiftçi</th><th>İl</th><th class="sayi">Alan</th><th>Tip</th><th class="sayi">pH</th><th>Son ürün</th><th>Öneri</th><th></th>
+                    </tr></thead><tbody id="parselTablo"></tbody></table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ÇİFTÇİ EKLE -->
+    <div class="modal-arka" id="ciftciModal"><div class="modal">
+        <button class="kapat" onclick="modalKapat('ciftciModal')">&times;</button>
+        <h2><i class="fa-solid fa-user-plus"></i> Yeni çiftçi</h2>
+        <form id="ciftciForm" class="form-izgara">
+            <div class="tam"><label>Ad Soyad *</label><input name="ad_soyad" required maxlength="100"></div>
+            <div><label>Telefon</label><input name="telefon" maxlength="20" inputmode="tel"></div>
+            <div><label>İl *</label><select name="sehir_id" class="ilSec" required data-koop="ciftciKoop"></select></div>
+            <div class="tam"><label>Kooperatif</label><select name="kooperatif_id" id="ciftciKoop"><option value="">Üye değil</option></select></div>
+        </form>
+        <div class="form-hata" id="ciftciHata"></div>
+        <div class="form-alt"><button class="btn ikincil" onclick="modalKapat('ciftciModal')">Vazgeç</button><button class="btn" onclick="gonder('ciftciForm','/api/muhendis/ciftci','ciftciModal','ciftciHata')">Kaydet</button></div>
+    </div></div>
+
+    <!-- PARSEL EKLE -->
+    <div class="modal-arka" id="parselModal"><div class="modal">
+        <button class="kapat" onclick="modalKapat('parselModal')">&times;</button>
+        <h2><i class="fa-solid fa-plus"></i> Yeni parsel</h2>
+        <form id="parselForm" class="form-izgara">
+            <div class="tam"><label>Çiftçi *</label><select name="ciftci_id" id="parselCiftci" required></select></div>
+            <div><label>Parsel no (ada/parsel) *</label><input name="parsel_no" required maxlength="50" placeholder="örn. 112/7"></div>
+            <div><label>Alan (dekar) *</label><input name="alan_da" type="number" step="0.1" min="0.1" required></div>
+            <div><label>İl *</label><select name="sehir_id" class="ilSec" required data-su="parselSu"></select></div>
+            <div><label>İlçe / Köy</label><input name="ilce" maxlength="50"></div>
+            <div><label>Sulama *</label><select name="sulama" required><option value="kuru">Kuru (yağışa dayalı)</option><option value="sulu">Sulu</option></select></div>
+            <div><label>En yakın su kaynağı</label><select name="en_yakin_su_id" id="parselSu"><option value="">Seçiniz</option></select></div>
+            <div><label>Kaynağa mesafe (km)</label><input name="suya_mesafe_km" type="number" step="0.1" min="0"></div>
+            <div><label>Enlem</label><input name="enlem" type="number" step="0.000001" placeholder="39.92"></div>
+            <div><label>Boylam</label><input name="boylam" type="number" step="0.000001" placeholder="32.85"></div>
+            <div class="tam"><button type="button" class="btn ikincil kucuk" onclick="konumAl()"><i class="fa-solid fa-location-crosshairs"></i> Bulunduğum konumu kullan</button></div>
+        </form>
+        <div class="form-hata" id="parselHata"></div>
+        <div class="form-alt"><button class="btn ikincil" onclick="modalKapat('parselModal')">Vazgeç</button><button class="btn" onclick="gonder('parselForm','/api/parsel','parselModal','parselHata')">Kaydet</button></div>
+    </div></div>
+
+    <!-- TOPRAK ANALİZİ -->
+    <div class="modal-arka" id="analizModal"><div class="modal">
+        <button class="kapat" onclick="modalKapat('analizModal')">&times;</button>
+        <h2><i class="fa-solid fa-flask"></i> Toprak analizi — <span id="analizParsel"></span></h2>
+        <form id="analizForm" class="form-izgara">
+            <input type="hidden" name="parsel_id">
+            <div><label>Analiz tarihi *</label><input name="analiz_tarihi" type="date" required></div>
+            <div><label>pH *</label><input name="ph_degeri" type="number" step="0.01" min="3" max="11" required></div>
+            <div><label>Organik madde (%)</label><input name="organik_madde_orani" type="number" step="0.01" min="0"></div>
+            <div><label>EC (dS/m)</label><input name="iletkenlik_ec" type="number" step="0.01" min="0"></div>
+            <div><label>Azot (N)</label><input name="azot" type="number" step="0.01" min="0"></div>
+            <div><label>Fosfor (P)</label><input name="fosfor" type="number" step="0.01" min="0"></div>
+            <div><label>Potasyum (K)</label><input name="potasyum" type="number" step="0.01" min="0"></div>
+        </form>
+        <div class="form-hata" id="analizHata"></div>
+        <div class="form-alt"><button class="btn ikincil" onclick="modalKapat('analizModal')">Vazgeç</button><button class="btn" onclick="gonder('analizForm','/api/toprak-analiz','analizModal','analizHata')">Kaydet</button></div>
+    </div></div>
+
+    <!-- EKİM / HASAT KAYDI -->
+    <div class="modal-arka" id="ekimModal"><div class="modal">
+        <button class="kapat" onclick="modalKapat('ekimModal')">&times;</button>
+        <h2><i class="fa-solid fa-wheat-awn"></i> Ekim / hasat kaydı — <span id="ekimParsel"></span></h2>
+        <form id="ekimForm" class="form-izgara">
+            <input type="hidden" name="parsel_id">
+            <div><label>Sezon (yıl) *</label><input name="yil" type="number" min="1990" max="2100" required></div>
+            <div><label>Ürün *</label><select name="urun_id" id="ekimUrun" required></select></div>
+            <div class="tam"><label>Hasat edilen toplam ürün (ton) — hasat sonrası</label><input name="verim_ton" type="number" step="0.01" min="0"></div>
+        </form>
+        <div class="form-hata" id="ekimHata"></div>
+        <div class="form-alt"><button class="btn ikincil" onclick="modalKapat('ekimModal')">Vazgeç</button><button class="btn" onclick="gonder('ekimForm','/api/ekim-kaydi','ekimModal','ekimHata')">Kaydet</button></div>
+    </div></div>
+
+    <script>
+        let ciftciler = [], parseller = [], seciliCiftci = null;
+
+        const modalAc = id => document.getElementById(id).classList.add('acik');
+        const modalKapat = id => document.getElementById(id).classList.remove('acik');
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-arka.acik').forEach(m => m.classList.remove('acik')); });
+
+        async function gonder(formId, url, modalId, hataId) {
+            const form = document.getElementById(formId);
+            if (!form.reportValidity()) return;
+            const veri = Object.fromEntries(new FormData(form).entries());
+            for (const k of Object.keys(veri)) if (veri[k] === '') delete veri[k];
+            try {
+                const d = await api(url, veri);
+                modalKapat(modalId); form.reset();
+                document.getElementById(hataId).textContent = '';
+                await yukle();
+                alert(d.message || 'Kaydedildi.');
+            } catch (e) { document.getElementById(hataId).textContent = e.message; }
+        }
+
+        function parselModalAc() {
+            const sec = document.getElementById('parselCiftci');
+            sec.innerHTML = ciftciler.map(c => `<option value="${c.id}">${esc(c.ad_soyad)} (${esc(c.il || '-')})</option>`).join('');
+            if (seciliCiftci) sec.value = seciliCiftci;
+            modalAc('parselModal');
+        }
+        function analizAc(id, no) {
+            const f = document.getElementById('analizForm');
+            f.parsel_id.value = id; f.analiz_tarihi.value = new Date().toISOString().slice(0, 10);
+            document.getElementById('analizParsel').textContent = '#' + no;
+            modalAc('analizModal');
+        }
+        function ekimAc(id, no) {
+            const f = document.getElementById('ekimForm');
+            f.parsel_id.value = id; f.yil.value = new Date().getFullYear();
+            document.getElementById('ekimParsel').textContent = '#' + no;
+            modalAc('ekimModal');
+        }
+        function konumAl() {
+            if (!navigator.geolocation) return alert('Tarayıcınız konum desteklemiyor.');
+            navigator.geolocation.getCurrentPosition(p => {
+                const f = document.getElementById('parselForm');
+                f.enlem.value = p.coords.latitude.toFixed(6); f.boylam.value = p.coords.longitude.toFixed(6);
+            }, () => alert('Konum alınamadı.'));
+        }
+
+        function ciftciSec(id) {
+            seciliCiftci = id;
+            const c = ciftciler.find(x => x.id === id);
+            document.getElementById('parselBaslik').textContent = c ? `${c.ad_soyad} — parseller` : 'Tüm parseller';
+            document.getElementById('tumunuGoster').style.display = c ? '' : 'none';
+            ciftciCiz(); parselCiz();
+        }
+
+        function ciftciCiz() {
+            const q = document.getElementById('ciftciAra').value.toLocaleLowerCase('tr');
+            document.getElementById('ciftciListe').innerHTML = ciftciler
+                .filter(c => !q || c.ad_soyad.toLocaleLowerCase('tr').includes(q) || (c.il || '').toLocaleLowerCase('tr').includes(q))
+                .map(c => `<div onclick="ciftciSec(${c.id})" style="padding:9px 10px; border-radius:6px; cursor:pointer; margin-bottom:4px;
+                        background:${c.id === seciliCiftci ? '#e3f2fd' : '#f7f9f7'};">
+                    <div style="display:flex; justify-content:space-between; gap:6px;"><b>${esc(c.ad_soyad)}</b>
+                        ${c.analiz_gereken ? `<span class="etiket turuncu" title="Toprak analizi gereken parsel">${c.analiz_gereken} analiz</span>` : ''}</div>
+                    <small style="color:#666;">${esc(c.il || '-')} · ${fmt(c.parsel)} parsel · ${fmt(c.alan_da)} da${c.kooperatif ? ' · ' + esc(c.kooperatif) : ''}</small>
+                </div>`).join('') || '<div style="color:#777;">Kayıtlı çiftçi yok. "Çiftçi ekle" ile başlayın.</div>';
+        }
+
+        function parselCiz() {
+            const liste = seciliCiftci ? parseller.filter(p => p.kullanici_id === seciliCiftci) : parseller;
+            document.getElementById('parselTablo').innerHTML = liste.map(p => `
+                <tr>
+                    <td><b>#${esc(p.parsel_no)}</b></td><td>${esc(p.ciftci)}</td><td>${esc(p.il)}</td>
+                    <td class="sayi">${fmt(p.alan_da)} da</td>
+                    <td><span class="etiket ${p.sulama === 'sulu' ? '' : 'gri'}">${p.sulama === 'sulu' ? 'Sulu' : 'Kuru'}</span></td>
+                    <td class="sayi">${p.ph != null ? esc(p.ph) : '<span class="etiket turuncu">yok</span>'}</td>
+                    <td>${esc(p.son_urun || '-')}</td>
+                    <td>${p.tum_zararda ? '<span class="etiket kirmizi">Kâr yok</span>' : `<b>${esc(p.oneri.urun_adi)}</b> <small style="color:#777;">${p.oneri.puan}</small>`}</td>
+                    <td style="white-space:nowrap;">
+                        <button class="btn ikincil kucuk" title="Toprak analizi" onclick="analizAc(${p.id}, '${esc(p.parsel_no)}')"><i class="fa-solid fa-flask"></i></button>
+                        <button class="btn ikincil kucuk" title="Ekim kaydı" onclick="ekimAc(${p.id}, '${esc(p.parsel_no)}')"><i class="fa-solid fa-wheat-awn"></i></button>
+                        <a class="btn kucuk" title="Çiftçi raporu" target="_blank" href="/rapor?parsel=${encodeURIComponent(p.parsel_no)}"><i class="fa-solid fa-file-lines"></i> Rapor</a>
+                    </td>
+                </tr>`).join('') || '<tr><td colspan="9" style="text-align:center; color:#777;">Parsel yok</td></tr>';
+        }
+
+        async function yukle() {
+            const [c, p] = await Promise.all([api('/api/muhendis/ciftciler'), api('/api/parseller')]);
+            ciftciler = c.ciftciler; parseller = p.parseller;
+            document.getElementById('gCiftci').textContent = fmt(ciftciler.length);
+            document.getElementById('gParsel').textContent = fmt(parseller.length);
+            document.getElementById('gAlan').textContent = fmt(parseller.reduce((a, x) => a + Number(x.alan_da), 0)) + ' dekar';
+            document.getElementById('gAnaliz').textContent = fmt(ciftciler.reduce((a, x) => a + x.analiz_gereken, 0));
+            document.getElementById('gZarar').textContent = fmt(parseller.filter(x => x.tum_zararda).length);
+            ciftciCiz(); parselCiz();
+        }
+
+        (async () => {
+            // Seçim listeleri
+            const [s, u] = await Promise.all([api('/api/sehirler'), api('/api/urun-listesi')]);
+            document.querySelectorAll('.ilSec').forEach(sel => {
+                sel.innerHTML = '<option value="">İl seçiniz</option>' + s.sehirler.map(x => `<option value="${x.id}">${esc(x.sehir_adi)}</option>`).join('');
+                sel.addEventListener('change', async () => {
+                    if (sel.dataset.koop) {
+                        const k = await api('/api/kooperatifler?sehir_id=' + sel.value);
+                        document.getElementById(sel.dataset.koop).innerHTML = '<option value="">Üye değil</option>' + k.kooperatifler.map(x => `<option value="${x.id}">${esc(x.ad)}</option>`).join('');
+                    }
+                    if (sel.dataset.su) {
+                        const k = await api('/api/su-kaynaklari?sehir_id=' + sel.value);
+                        document.getElementById(sel.dataset.su).innerHTML = '<option value="">Seçiniz / yok</option>' + k.kaynaklar.map(x => `<option value="${x.id}">${esc(x.kaynak_adi)} (%${fmt(x.doluluk, 1)})</option>`).join('');
+                    }
+                });
+            });
+            document.getElementById('ekimUrun').innerHTML = u.urunler.map(x => `<option value="${x.id}">${esc(x.urun_adi)}</option>`).join('');
+            document.getElementById('ciftciAra').addEventListener('input', ciftciCiz);
+            try { await yukle(); } catch (e) { alert('Veri alınamadı: ' + e.message); }
+        })();
+    </script>
+</body>
+</html>

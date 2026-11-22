@@ -1,4 +1,8 @@
-node_modules
+node_modules/
 .env
 .vs/
 *.slnx
+_yedek_*/
+_arsiv/
+__pycache__/
+*.log

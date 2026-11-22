@@ -6,56 +6,11 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/style.css">
     <style>
-        /* Senin stil dosyanın aynısı */
         body {
             background-color: #f0f2f5;
             font-family: 'Segoe UI', sans-serif;
             margin: 0;
         }
-
-        .main-header {
-            background-color: #1e4d2b;
-            color: #fff;
-            padding: 15px 40px;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .logo-area {
-            font-size: 1.4rem;
-            font-weight: 700;
-            gap: 12px;
-            display: flex;
-            align-items: center;
-        }
-
-        .main-nav {
-            background-color: #1e4d2b;
-            padding: 0 40px;
-        }
-
-            .main-nav ul {
-                list-style: none;
-                padding: 0;
-                margin: 0;
-                display: flex;
-                gap: 30px;
-            }
-
-            .main-nav a {
-                text-decoration: none;
-                color: rgba(255,255,255,0.8);
-                font-weight: 600;
-                padding: 18px 0;
-                display: flex;
-                gap: 8px;
-                border-bottom: 3px solid transparent;
-            }
-
-                .main-nav li.active a, .main-nav a:hover {
-                    color: #fff;
-                    border-bottom-color: #4caf50;
-                }
 
         .page-banner {
             background-color: #1e4d2b;
@@ -105,7 +60,6 @@
             align-items: center;
         }
 
-        /* Tablo Stilleri */
         .full-table {
             width: 100%;
             border-collapse: collapse;
@@ -146,82 +100,165 @@
             color: #00695c;
         }
     </style>
+    <script src="/js/oturum.js"></script>
 </head>
 <body>
 
-    <header class="main-header">
-        <div class="logo-area"><i class="fa-solid fa-seedling"></i> AgriDSS Envanter</div>
-    </header>
-
-    <nav class="main-nav">
+    <!-- SOL MENÜ BAŞLANGICI -->
+    <div class="sidebar">
+        <div class="logo-details">
+            <i class="fa-solid fa-seedling"></i>
+            <span class="logo_name">AgriDSS Pro</span>
+        </div>
         <ul>
-            <li><a href="/"><i class="fa-solid fa-house"></i> Ana Sayfa</a></li>
-            <li><a href="/barajlar"><i class="fa-solid fa-water"></i> Barajlar</a></li>
-            <li class="active"><a href="/tarlalar"><i class="fa-solid fa-list-check"></i> Envanter</a></li>
-            <li><a href="/planlama"><i class="fa-solid fa-chart-line"></i> Planlama</a></li>
-            <li><a href="/harita"><i class="fa-solid fa-map-location-dot"></i> CBS Harita</a></li>
+            <li>
+                <a href="/"><i class="fa-solid fa-house"></i> Ana Sayfa</a>
+            </li>
+            <li>
+                <a href="/barajlar"><i class="fa-solid fa-water"></i> Barajlar</a>
+            </li>
+            <li class="active">
+                <a href="/tarlalar"><i class="fa-solid fa-list-check"></i> Envanter</a>
+            </li>
+            <li>
+                <a href="/planlama"><i class="fa-solid fa-chart-line"></i> Planlama</a>
+            </li>
+            <li><a href="/gecmis-test"><i class="fa-solid fa-clock-rotate-left"></i> Geçmiş Sezon Testi</a></li>
+            <li>
+                <a href="/harita"><i class="fa-solid fa-map-location-dot"></i> CBS Harita</a>
+            </li>
         </ul>
-    </nav>
+    </div>
+    <!-- SOL MENÜ BİTİŞİ -->
 
-    <div class="page-banner" style="background-color: #e67e22;">
-        <h1 class="page-title"><i class="fa-solid fa-tractor"></i> Tarımsal Parsel Envanteri</h1>
+    <!-- ANA İÇERİK SARMALAYICISI -->
+    <div class="home-section">
+
+        <div class="page-banner" style="background-color: #e67e22;">
+            <h1 class="page-title"><i class="fa-solid fa-tractor"></i> Tarımsal Parsel Envanteri</h1>
+        </div>
+
+        <main>
+            <div class="panel">
+                <div class="panel-head">
+                    <h3 class="panel-title"><i class="fa-solid fa-clipboard-list"></i> Kayıtlı Parseller ve Durumları</h3>
+                </div>
+                <div class="panel-body" style="padding:0;">
+                    <table class="full-table">
+                        <thead>
+                            <tr>
+                                <th>Parsel No</th>
+                                <th>İlçe / Konum</th>
+                                <th>Alan (Dönüm)</th>
+                                <th>Toprak pH</th>
+                                <th>Ekili Ürün</th>
+                                <th>Su Kaynağı</th>
+                                <th>Karar Destek</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tarla-tablo">
+                            <tr><td colspan="7" style="padding:20px; text-align:center;">Veriler Yükleniyor...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
     </div>
 
-    <main>
-        <div class="panel">
-            <div class="panel-head">
-                <h3 class="panel-title"><i class="fa-solid fa-clipboard-list"></i> Kayıtlı Parseller ve Durumları</h3>
-            </div>
-            <div class="panel-body" style="padding:0;">
-                <table class="full-table">
-                    <thead>
-                        <tr>
-                            <th>Parsel No</th>
-                            <th>İlçe / Konum</th>
-                            <th>Alan (Dönüm)</th>
-                            <th>Arazi Eğimi</th>
-                            <th>Ekili Ürün</th>
-                            <th>Su Kaynağı</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tarla-tablo">
-                        <tr><td colspan="6" style="padding:20px; text-align:center;">Veriler Yükleniyor...</td></tr>
-                    </tbody>
-                </table>
-            </div>
+    <!-- KARAR DESTEK PENCERESİ -->
+    <div id="oneriModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:1000; align-items:center; justify-content:center;">
+        <div style="background:#fff; width:min(860px,94vw); max-height:90vh; overflow:auto; border-radius:12px; padding:24px; position:relative;">
+            <button onclick="oneriKapat()" style="position:absolute; top:12px; right:14px; border:0; background:none; font-size:1.4rem; cursor:pointer;">&times;</button>
+            <h2 style="margin:0 0 4px; color:#1e4d2b;"><i class="fa-solid fa-brain"></i> Ekim Önerisi — <span id="oParsel"></span></h2>
+            <div id="oBilgi" style="color:#555; font-size:.9rem; margin-bottom:16px;"></div>
+            <div id="oListe"></div>
+            <p style="font-size:.78rem; color:#888; margin-top:16px;">
+                Puan = Su yeterliliği %40 + Toprak pH uyumu %30 + Net kâr %30 (karekök ölçekli). Geçen yıl ekilen ürün ekim nöbeti nedeniyle -10 puan alır.
+                Kâr tahmini, ürün kataloğundaki ortalama verim, baz fiyat ve dekar başı üretim maliyetinden hesaplanır.
+            </p>
         </div>
-    </main>
+    </div>
 
     <script>
-        // Sayfa açılınca verileri çek ve bas
+        const fmt = (n) => Number(n || 0).toLocaleString('tr-TR');
+
         document.addEventListener('DOMContentLoaded', () => {
             fetch('/api/tarlalar')
                 .then(res => res.json())
                 .then(data => {
                     const tbody = document.getElementById('tarla-tablo');
-                    tbody.innerHTML = ""; // Yükleniyor yazısını sil
-
-                    if (data.tarlalar.length === 0) {
-                        tbody.innerHTML = "<tr><td colspan='6' style='text-align:center; padding:20px;'>Kayıtlı tarla bulunamadı.</td></tr>";
+                    if (!data.success || data.tarlalar.length === 0) {
+                        tbody.innerHTML = "<tr><td colspan='7' style='text-align:center; padding:20px;'>Sistemde kayıtlı tarla bulunamadı.</td></tr>";
                         return;
                     }
-
-                    // Veritabanından gelen her tarlayı tabloya ekle
-                    data.tarlalar.forEach(t => {
-                        tbody.innerHTML += `
-                                <tr>
-                                    <td style="font-weight:bold;">#${t.parsel_no}</td>
-                                    <td>${t.ilce}</td>
-                                    <td>${t.alan_da} da</td>
-                                    <td>%${t.egim}</td>
-                                    <td><span class="badge badge-urun">${t.urun_adi || '-'}</span></td>
-                                    <td><span class="badge badge-su"><i class="fa-solid fa-faucet"></i> ${t.su_kaynagi || 'Yok'}</span></td>
-                                </tr>
-                            `;
+                    tbody.innerHTML = data.tarlalar.map(t => `
+                        <tr>
+                            <td style="font-weight:bold; color:#1e4d2b;">#${esc(t.parsel_no)}</td>
+                            <td>${esc(t.ilce)}</td>
+                            <td>${fmt(t.alan_da)} da</td>
+                            <td>${t.ph != null ? esc(t.ph) : '-'}</td>
+                            <td><span class="badge badge-urun">${esc(t.urun_adi || 'Boş Tarla')}</span></td>
+                            <td>
+                                <span class="badge badge-su" style="display:flex; flex-direction:column; align-items:flex-start;">
+                                    <span><i class="fa-solid fa-faucet"></i> ${esc(t.su_kaynagi || 'Kuyu / Bağımsız')}</span>
+                                    <small style="font-size:0.7rem; opacity:0.8; margin-top:2px;">${esc(t.sulama_tipi)}</small>
+                                </span>
+                            </td>
+                            <td><button class="oneri-btn" data-parsel="${esc(t.parsel_no)}"
+                                style="background:#2e7d32; color:#fff; border:0; padding:6px 12px; border-radius:6px; cursor:pointer;">
+                                <i class="fa-solid fa-lightbulb"></i> Öneri</button></td>
+                        </tr>`).join('');
+                    tbody.addEventListener('click', e => {
+                        const b = e.target.closest('.oneri-btn');
+                        if (b) oneriAc(b.dataset.parsel);
                     });
                 })
-                .catch(err => console.error("Hata:", err));
+                .catch(err => {
+                    console.error("API Bağlantı Hatası:", err);
+                    document.getElementById('tarla-tablo').innerHTML = "<tr><td colspan='7' style='text-align:center; color:red;'>Veritabanına bağlanılamadı! Lütfen sunucuyu kontrol edin.</td></tr>";
+                });
         });
+
+        function renk(p) { return p >= 75 ? '#2e7d32' : (p >= 50 ? '#f9a825' : '#c62828'); }
+
+        async function oneriAc(parselNo) {
+            const modal = document.getElementById('oneriModal');
+            document.getElementById('oParsel').textContent = '#' + parselNo;
+            document.getElementById('oBilgi').textContent = 'Hesaplanıyor...';
+            document.getElementById('oListe').innerHTML = '';
+            modal.style.display = 'flex';
+            try {
+                const res = await fetch('/api/oneri/' + encodeURIComponent(parselNo));
+                const d = await res.json();
+                if (!d.success) { document.getElementById('oBilgi').textContent = d.message; return; }
+                const p = d.parsel;
+                const gecmis = d.gecmis.map(g => `${g.yil}: ${esc(g.urun_adi)}`).join(' · ') || 'kayıt yok';
+                document.getElementById('oBilgi').innerHTML =
+                    `<b>${esc(p.konum)}</b> · ${fmt(p.alan_da)} da · Toprak pH <b>${esc(p.ph)}</b> · ` +
+                    `Su: ${esc(p.su_kaynagi)} (%${esc(p.doluluk)} dolu, ${esc(p.mesafe_km)} km)<br>Geçmiş ekim: ${gecmis}`;
+                const uyariHtml = d.uyari ? `<div style="background:#fff3e0; border-left:5px solid #e65100; padding:10px 14px; border-radius:6px; margin-bottom:12px; font-size:.88rem;"><b>⚠️ Uyarı:</b> ${esc(d.uyari)}</div>` : '';
+                document.getElementById('oListe').innerHTML = uyariHtml + d.oneriler.map((o, i) => `
+                    <div style="border:1px solid ${i === 0 ? '#2e7d32' : '#e5e5e5'}; border-left:6px solid ${renk(o.puan)}; border-radius:8px; padding:12px 16px; margin-bottom:10px; ${i === 0 ? 'background:#f1f8e9;' : ''}">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <div style="font-size:1.1rem; font-weight:700;">${i === 0 ? '🏆 ' : ''}${esc(o.urun_adi)}
+                                <small style="color:#777; font-weight:400;">(${esc(o.kategori)})</small></div>
+                            <div style="font-size:1.5rem; font-weight:800; color:${renk(o.puan)};">${o.puan}<small style="font-size:.8rem;">/100</small></div>
+                        </div>
+                        <div style="font-size:.82rem; color:#555; margin:6px 0;">
+                            Su ${o.alt_puanlar.su} · Toprak ${o.alt_puanlar.toprak} · Ekonomi ${o.alt_puanlar.ekonomi}
+                            &nbsp;|&nbsp; Brüt gelir: ${fmt(o.beklenen_gelir_tl)} ₺ · Net kâr: <b style="color:${o.beklenen_net_kar_tl >= 0 ? '#2e7d32' : '#c62828'}">${fmt(o.beklenen_net_kar_tl)} ₺</b>
+                            &nbsp;|&nbsp; Su ihtiyacı: ${fmt(o.su_ihtiyaci_m3)} m³
+                        </div>
+                        <ul style="margin:4px 0 0 18px; padding:0; font-size:.85rem; color:#333;">
+                            ${o.gerekce.map(g => `<li>${esc(g)}</li>`).join('')}
+                        </ul>
+                    </div>`).join('');
+            } catch (e) {
+                document.getElementById('oBilgi').textContent = 'Öneri alınamadı.';
+            }
+        }
+        function oneriKapat() { document.getElementById('oneriModal').style.display = 'none'; }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') oneriKapat(); });
     </script>
 </body>
 </html>

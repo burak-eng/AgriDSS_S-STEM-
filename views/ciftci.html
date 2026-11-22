@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1e4d2b">
+    <title>AgriDSS | Tarlalarım</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/js/oturum.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: 'Segoe UI', Roboto, sans-serif; background: #f1f4f1; color: #222; font-size: 17px; }
+        header { background: #1e4d2b; color: #fff; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 5; }
+        header h1 { margin: 0; font-size: 1.2rem; }
+        header small { opacity: .8; font-size: .85rem; }
+        header button { background: transparent; border: 1px solid rgba(255,255,255,.5); color: #fff; padding: 8px 12px; border-radius: 8px; font-size: .9rem; }
+        main { padding: 14px; max-width: 720px; margin: 0 auto; }
+        .tarla { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+        .tarla-ust { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+        .tarla-ust b { font-size: 1.1rem; }
+        .tarla-ust span { color: #666; font-size: .88rem; }
+        .bilgi { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+        .bilgi span { background: #f1f4f1; border-radius: 8px; padding: 6px 10px; font-size: .85rem; }
+        .oneri { background: #e8f5e9; border-radius: 12px; padding: 14px; margin-top: 8px; }
+        .oneri.kotu { background: #fff3e0; }
+        .oneri small { color: #555; font-size: .82rem; }
+        .oneri .urun { font-size: 1.6rem; font-weight: 800; color: #1e4d2b; margin: 2px 0; }
+        .oneri .kar { font-size: 1rem; }
+        .neg { color: #c62828; } .poz { color: #2e7d32; }
+        details { margin-top: 10px; }
+        summary { cursor: pointer; color: #1565c0; font-size: .92rem; padding: 6px 0; }
+        .alt { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; font-size: .92rem; }
+        ul.neden { margin: 6px 0 0 18px; padding: 0; font-size: .88rem; color: #333; }
+        .rapor { display: block; text-align: center; margin-top: 12px; background: #1e4d2b; color: #fff; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: 600; }
+        .bos { text-align: center; color: #666; padding: 40px 10px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div><h1><i class="fa-solid fa-tractor"></i> Tarlalarım</h1><small id="ad"></small></div>
+        <button onclick="cikisYap()"><i class="fa-solid fa-right-from-bracket"></i> Çıkış</button>
+    </header>
+    <main id="liste"><div class="bos">Yükleniyor...</div></main>
+
+    <script>
+        const tl = n => fmt(n) + ' ₺';
+        (async () => {
+            const k = await oturumHazir;
+            if (k) document.getElementById('ad').textContent = k.ad_soyad;
+            try {
+                const d = await api('/api/parseller?detay=1');
+                if (!d.parseller.length) {
+                    document.getElementById('liste').innerHTML = '<div class="bos"><i class="fa-solid fa-seedling" style="font-size:2rem;"></i><p>Henüz kayıtlı tarlanız yok.<br>Ziraat mühendisinizden tarlanızı eklemesini isteyin.</p></div>';
+                    return;
+                }
+                document.getElementById('liste').innerHTML = d.parseller.map(p => {
+                    const o = p.alternatifler[0];
+                    const kotu = p.tum_zararda;
+                    const su = p.sulama === 'sulu'
+                        ? `<span><i class="fa-solid fa-droplet"></i> ${esc(p.su_kaynagi || '-')} %${fmt(p.doluluk, 0)} dolu</span>`
+                        : '<span><i class="fa-solid fa-cloud-rain"></i> Kuru tarım</span>';
+                    return `<div class="tarla">
+                        <div class="tarla-ust"><b>${esc(p.konum)} · #${esc(p.parsel_no)}</b><span>${fmt(p.alan_da)} dönüm</span></div>
+                        <div class="bilgi">${su}
+                            <span><i class="fa-solid fa-flask"></i> pH ${p.ph != null ? esc(p.ph) : 'ölçülmedi'}</span>
+                            <span><i class="fa-solid fa-clock-rotate-left"></i> Geçen sezon: ${esc(p.son_urun || '-')}</span></div>
+                        <div class="oneri ${kotu ? 'kotu' : ''}">
+                            <small>${kotu ? 'Dikkat: bu yıl hiçbir ürün kâr göstermiyor. En az zararlı seçenek:' : 'Bu yıl önerimiz'}</small>
+                            <div class="urun">${esc(o.urun_adi)}</div>
+                            <div class="kar">Tahmini net kazanç: <b class="${o.beklenen_net_kar_tl < 0 ? 'neg' : 'poz'}">${tl(o.beklenen_net_kar_tl)}</b></div>
+                            <ul class="neden">${o.gerekce.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
+                        </div>
+                        <details><summary>Diğer seçenekler</summary>
+                            ${p.alternatifler.slice(1).map(a => `<div class="alt"><span>${esc(a.urun_adi)}</span><b class="${a.beklenen_net_kar_tl < 0 ? 'neg' : 'poz'}">${tl(a.beklenen_net_kar_tl)}</b></div>`).join('')}
+                        </details>
+                        <a class="rapor" href="/rapor?parsel=${encodeURIComponent(p.parsel_no)}"><i class="fa-solid fa-file-lines"></i> Ayrıntılı rapor</a>
+                    </div>`;
+                }).join('') + '<p style="font-size:.78rem; color:#777; text-align:center;">Tahminler Türkiye ortalama verim ve fiyatlarına dayanır. Son kararı ziraat mühendisinizle birlikte verin.</p>';
+            } catch (e) {
+                document.getElementById('liste').innerHTML = `<div class="bos">Veri alınamadı: ${esc(e.message)}</div>`;
+            }
+        })();
+    </script>
+</body>
+</html>

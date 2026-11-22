@@ -5,7 +5,7 @@
     <title>AgriDSS - Ana Yönetim Paneli</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/css/style.css">
 
     <style>
         /* --- GENEL TEMA --- */
@@ -15,56 +15,6 @@
             font-family: 'Segoe UI', sans-serif;
             margin: 0;
         }
-
-        .main-header {
-            background-color: #1e4d2b;
-            color: #fff;
-            padding: 15px 40px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-
-        .logo-area {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 1.4rem;
-            font-weight: 700;
-        }
-
-        .main-nav {
-            background-color: #1e4d2b;
-            padding: 0 40px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
-
-            .main-nav ul {
-                list-style: none;
-                padding: 0;
-                margin: 0;
-                display: flex;
-                gap: 30px;
-            }
-
-            .main-nav a {
-                text-decoration: none;
-                color: rgba(255,255,255,0.8);
-                font-weight: 600;
-                font-size: 0.95rem;
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                padding: 18px 0;
-                border-bottom: 3px solid transparent;
-                transition: all 0.3s ease;
-            }
-
-                .main-nav a:hover, .main-nav li.active a {
-                    color: #fff;
-                    border-bottom-color: #4caf50;
-                }
 
         .page-banner {
             background-color: #1e4d2b;
@@ -325,105 +275,134 @@
             border: 1px solid #c8e6c9;
         }
     </style>
+    <script src="/js/oturum.js"></script>
 </head>
 <body>
 
-    <header class="main-header">
-        <div class="logo-area"><i class="fa-solid fa-seedling"></i> AgriDSS Pro</div>
-    </header>
-
-    <nav class="main-nav">
+    <div class="sidebar">
+        <div class="logo-details">
+            <i class="fa-solid fa-seedling"></i>
+            <span class="logo_name">AgriDSS Pro</span>
+        </div>
         <ul>
-            <li class="active"><a href="/"><i class="fa-solid fa-house"></i> Ana Sayfa</a></li>
-            <li><a href="/barajlar"><i class="fa-solid fa-water"></i> Barajlar</a></li>
-            <li><a href="/tarlalar"><i class="fa-solid fa-list-check"></i> Envanter</a></li>
-            <li><a href="/planlama"><i class="fa-solid fa-chart-line"></i> Planlama</a></li>
-            <li><a href="/harita"><i class="fa-solid fa-map-location-dot"></i> CBS Harita</a></li>
+            <li class="active">
+                <a href="/"><i class="fa-solid fa-house"></i> Ana Sayfa</a>
+            </li>
+            <li>
+                <a href="/barajlar"><i class="fa-solid fa-water"></i> Barajlar</a>
+            </li>
+            <li>
+                <a href="/tarlalar"><i class="fa-solid fa-list-check"></i> Envanter</a>
+            </li>
+            <li>
+                <a href="/planlama"><i class="fa-solid fa-chart-line"></i> Planlama</a>
+            </li>
+            <li><a href="/gecmis-test"><i class="fa-solid fa-clock-rotate-left"></i> Geçmiş Sezon Testi</a></li>
+            <li>
+                <a href="/harita"><i class="fa-solid fa-map-location-dot"></i> CBS Harita</a>
+            </li>
         </ul>
-    </nav>
-
-    <div class="page-banner">
-        <h1 class="page-title"><i class="fa-solid fa-crosshairs"></i> Bölge Yönetim Paneli</h1>
-        <span class="last-update"><i class="fa-regular fa-clock"></i> Kaynak: TÜİK & TMO </span>
     </div>
+    <div class="home-section">
 
-    <main>
-        <div class="filter-container">
-            <div class="filter-group">
-                <span class="filter-label">Bölge Seçimi</span>
-                <select class="custom-select" id="bolgeSelect" onchange="handleRegionChange()">
-                    <option value="Tüm">Tüm Türkiye (Genel Bakış)</option>
-                    <option value="Marmara">Marmara Bölgesi</option>
-                    <option value="Ege">Ege Bölgesi</option>
-                    <option value="Akdeniz">Akdeniz Bölgesi</option>
-                    <option value="İç Anadolu">İç Anadolu Bölgesi</option>
-                    <option value="Karadeniz">Karadeniz Bölgesi</option>
-                    <option value="Doğu Anadolu">Doğu Anadolu Bölgesi</option>
-                    <option value="Güneydoğu Anadolu">G.Doğu Anadolu Bölgesi</option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <span class="filter-label">İl Detayı</span>
-                <select class="custom-select" id="ilSelect" onchange="updateDashboard()" disabled>
-                    <option value="">Önce Bölge Seçiniz</option>
-                </select>
-            </div>
+        <div class="page-banner">
+            <h1 class="page-title"><i class="fa-solid fa-crosshairs"></i> Bölge Yönetim Paneli</h1>
+            <span class="last-update"><i class="fa-regular fa-clock"></i> Üst göstergeler canlı veritabanından · alt paneller örnek piyasa verisi</span>
         </div>
 
-        <div class="highlight-card" id="highlightCard">
-            <i class="fa-solid fa-wheat-awn highlight-bg-icon" id="hIcon"></i>
-            <div style="position: relative; z-index: 1;">
-                <div class="h-title" id="hRegion">TÜRKİYE GENELİ</div>
-                <div class="h-product" id="hProduct">HUBUBAT & ENDÜSTRİ BİTKİLERİ</div>
-                <div class="h-desc" id="hDesc">
-                    2025 yılı genelinde buğday üretimi %5 azalırken, yağlı tohumlarda %15 artış gözlemlendi.
+        <main>
+            <!-- CANLI GÖSTERGELER (veritabanından) -->
+            <div id="kpiSerit" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:20px;">
+                <div class="kpi-k"><small>Kayıtlı Parsel</small><b id="kTarla">-</b><span id="kAlan"></span></div>
+                <div class="kpi-k"><small>Su Kaynakları Ort. Doluluk</small><b id="kDoluluk">-</b><span id="kSuAdet"></span></div>
+                <div class="kpi-k" style="border-left-color:#c62828;"><small>Kritik Su Kaynağı (&lt;%30)</small><b id="kKritik" style="color:#c62828;">-</b><span id="kKritikListe"></span></div>
+                <div class="kpi-k"><small>En Çok Ekilen Ürün</small><b id="kUrun">-</b><span id="kSezon"></span></div>
+            </div>
+            <style>
+                .kpi-k { background:#fff; border-radius:10px; padding:14px 18px; border-left:5px solid #2e7d32; box-shadow:0 2px 8px rgba(0,0,0,.06); display:flex; flex-direction:column; gap:4px; }
+                .kpi-k small { color:#777; font-size:.78rem; text-transform:uppercase; letter-spacing:.3px; }
+                .kpi-k b { font-size:1.6rem; color:#1e4d2b; }
+                .kpi-k span { font-size:.8rem; color:#666; }
+                .ornek-veri { font-size:.7rem; background:#fff3e0; color:#e65100; padding:2px 8px; border-radius:10px; margin-left:8px; font-weight:600; }
+            </style>
+            <div class="filter-container">
+                <div class="filter-group">
+                    <span class="filter-label">Bölge Seçimi</span>
+                    <select class="custom-select" id="bolgeSelect" onchange="handleRegionChange()">
+                        <option value="Tüm">Tüm Türkiye (Genel Bakış)</option>
+                        <option value="Marmara">Marmara Bölgesi</option>
+                        <option value="Ege">Ege Bölgesi</option>
+                        <option value="Akdeniz">Akdeniz Bölgesi</option>
+                        <option value="İç Anadolu">İç Anadolu Bölgesi</option>
+                        <option value="Karadeniz">Karadeniz Bölgesi</option>
+                        <option value="Doğu Anadolu">Doğu Anadolu Bölgesi</option>
+                        <option value="Güneydoğu Anadolu">G.Doğu Anadolu Bölgesi</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">İl Detayı</span>
+                    <select class="custom-select" id="ilSelect" onchange="updateDashboard()" disabled>
+                        <option value="">Önce Bölge Seçiniz</option>
+                    </select>
                 </div>
             </div>
-        </div>
 
-        <div class="dashboard-grid">
-            <div class="data-card">
-                <div class="card-head">
-                    <h3 class="card-title"><i class="fa-solid fa-coins" style="color:#f57f17;"></i> Bölgesel Ürün Fiyat Endeksi</h3>
-                    <span class="risk-badge risk-low" id="marketRiskBadge">Piyasa Stabil</span>
-                </div>
-                <div class="card-body">
-                    <div class="price-list" id="priceList"></div>
-                </div>
-            </div>
-            <div class="data-card">
-                <div class="card-head">
-                    <h3 class="card-title"><i class="fa-solid fa-file-invoice-dollar" style="color:#c62828;"></i> Girdi Maliyetleri (TÜİK)</h3>
-                </div>
-                <div class="card-body">
-                    <div id="costList"></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="chart-section">
-            <div class="data-card">
-                <div class="card-head">
-                    <h3 class="card-title"><i class="fa-solid fa-cloud-showers-heavy" style="color:#1976d2;"></i> İklim ve Yağış Rejimi (mm)</h3>
-                </div>
-                <div class="card-body">
-                    <div class="chart-container">
-                        <canvas id="climateChart"></canvas>
+            <div class="highlight-card" id="highlightCard">
+                <i class="fa-solid fa-wheat-awn highlight-bg-icon" id="hIcon"></i>
+                <div style="position: relative; z-index: 1;">
+                    <div class="h-title" id="hRegion">TÜRKİYE GENELİ</div>
+                    <div class="h-product" id="hProduct">HUBUBAT & ENDÜSTRİ BİTKİLERİ</div>
+                    <div class="h-desc" id="hDesc">
+                        2025 yılı genelinde buğday üretimi %5 azalırken, yağlı tohumlarda %15 artış gözlemlendi.
                     </div>
                 </div>
             </div>
-            <div class="data-card">
-                <div class="card-head">
-                    <h3 class="card-title"><i class="fa-solid fa-glass-water-droplet" style="color:#0288d1;"></i> Su Rezerv Durumu (%)</h3>
+
+            <div class="dashboard-grid">
+                <div class="data-card">
+                    <div class="card-head">
+                        <h3 class="card-title"><i class="fa-solid fa-coins" style="color:#f57f17;"></i> Bölgesel Ürün Fiyat Endeksi<span class="ornek-veri">Örnek veri</span></h3>
+                        <span class="risk-badge risk-low" id="marketRiskBadge">Piyasa Stabil</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="price-list" id="priceList"></div>
+                    </div>
                 </div>
-                <div class="card-body">
-                    <div class="chart-container">
-                        <canvas id="waterChart"></canvas>
+                <div class="data-card">
+                    <div class="card-head">
+                        <h3 class="card-title"><i class="fa-solid fa-file-invoice-dollar" style="color:#c62828;"></i> Girdi Maliyetleri (TÜİK)<span class="ornek-veri">Örnek veri</span></h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="costList"></div>
                     </div>
                 </div>
             </div>
-        </div>
-    </main>
+
+            <div class="chart-section">
+                <div class="data-card">
+                    <div class="card-head">
+                        <h3 class="card-title"><i class="fa-solid fa-cloud-showers-heavy" style="color:#1976d2;"></i> İklim ve Yağış Rejimi (mm)<span class="ornek-veri">Örnek veri</span></h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="climateChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="data-card">
+                    <div class="card-head">
+                        <h3 class="card-title"><i class="fa-solid fa-glass-water-droplet" style="color:#0288d1;"></i> Su Rezerv Durumu (%)<span class="ornek-veri">Örnek veri</span></h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="waterChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    </div>
 
     <script>
         const baseCosts = {
@@ -488,6 +467,26 @@
         }
 
         window.onload = () => { initCharts(); updateDashboard(); };
+    </script>
+    <script>
+        // Canlı göstergeler: /api/ozet
+        (async () => {
+            try {
+                const d = await (await fetch('/api/ozet')).json();
+                if (!d.success) return;
+                const f = n => Number(n || 0).toLocaleString('tr-TR');
+                document.getElementById('kTarla').textContent = f(d.tarla.adet);
+                document.getElementById('kAlan').textContent = f(d.tarla.toplam_alan_da) + ' dekar toplam alan';
+                document.getElementById('kDoluluk').textContent = '%' + d.su.ort_doluluk;
+                document.getElementById('kSuAdet').textContent = d.su.adet + ' kaynak · ' + d.su.uyari + ' tanesi dikkat seviyesinde';
+                document.getElementById('kKritik').textContent = d.su.kritik;
+                document.getElementById('kKritikListe').textContent = d.kritik_kaynaklar.map(k => k.kaynak_adi + ' %' + k.doluluk).join(', ');
+                if (d.urun_dagilimi[0]) {
+                    document.getElementById('kUrun').textContent = d.urun_dagilimi[0].urun_adi;
+                    document.getElementById('kSezon').textContent = d.sezon + ' sezonu · ' + d.urun_dagilimi.map(u => u.urun_adi + ' ' + u.parsel_sayisi).join(', ');
+                }
+            } catch (e) { console.error('Özet alınamadı', e); }
+        })();
     </script>
 </body>
 </html>

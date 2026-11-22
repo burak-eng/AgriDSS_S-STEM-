@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriDSS | Müdürlük Paneli</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/panel.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js/oturum.js"></script>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo-details"><i class="fa-solid fa-seedling"></i><span class="logo_name">AgriDSS Pro</span></div>
+        <ul></ul>
+    </div>
+
+    <div class="home-section">
+        <div class="pn-baslik">
+            <div>
+                <h1><i class="fa-solid fa-landmark"></i> <span id="kapsam">Müdürlük Paneli</span></h1>
+                <div class="alt">Ekim deseni, su riski ve ekonomik etki — kayıtlı parsellerden canlı hesaplanır</div>
+            </div>
+            <button class="btn ikincil yazdirma-gizle" onclick="window.print()"><i class="fa-solid fa-print"></i> Rapor olarak yazdır</button>
+        </div>
+
+        <main class="pn-main">
+            <div class="pn-kartlar">
+                <div class="pn-kart"><small>Kayıtlı parsel</small><b id="gParsel">-</b><span id="gAlan"></span></div>
+                <div class="pn-kart mavi"><small>Çiftçi / Kooperatif</small><b id="gCiftci">-</b><span id="gKoop"></span></div>
+                <div class="pn-kart kirmizi"><small>Mevcut ürünüyle zarar riski</small><b id="gZarar">-</b><span>Son ekilen ürün güncel fiyatlarla zarar ediyor</span></div>
+                <div class="pn-kart turuncu"><small>Toprak analizi olmayan</small><b id="gAnaliz">-</b><span>Öneri kalitesi düşük parseller</span></div>
+            </div>
+
+            <div class="pn-panel">
+                <h3><span><i class="fa-solid fa-scale-balanced"></i> Önerilere uyulursa tahmini ekonomik etki (bir sezon)</span></h3>
+                <div class="etki-kutu">
+                    <div><small>Mevcut ekim deseni sürerse</small><b id="eMevcut">-</b></div>
+                    <div><small>Sistem önerileri uygulanırsa</small><b id="eOneri">-</b></div>
+                    <div style="background:#e8f5e9;"><small>Fark (bölge çiftçisine ek gelir)</small><b id="eFark">-</b></div>
+                </div>
+                <p style="font-size:.78rem; color:#777; margin:10px 0 0;">Toplam beklenen net kâr. Ürün kataloğundaki verim, fiyat (FAOSTAT 2024) ve maliyet varsayımlarına dayanır; kesin tahmin değil, karşılaştırma amaçlıdır.</p>
+            </div>
+
+            <div class="pn-izgara">
+                <div class="pn-panel">
+                    <h3><span><i class="fa-solid fa-chart-column"></i> Ekim deseni: mevcut ve önerilen (dekar)</span></h3>
+                    <div style="height:300px;"><canvas id="desenGrafik"></canvas></div>
+                </div>
+                <div class="pn-panel">
+                    <h3><span><i class="fa-solid fa-droplet"></i> Riskli su kaynakları (doluluk &lt; %50)</span></h3>
+                    <table class="pn-tablo"><thead><tr><th>Kaynak</th><th class="sayi">Doluluk</th><th class="sayi">Bağlı parsel</th><th class="sayi">Sulu alan (da)</th></tr></thead>
+                        <tbody id="kaynakTablo"></tbody></table>
+                </div>
+            </div>
+
+            <div class="pn-panel">
+                <h3><span><i class="fa-solid fa-map"></i> İl bazında durum</span></h3>
+                <table class="pn-tablo"><thead><tr>
+                    <th>İl</th><th>Bölge</th><th class="sayi">Parsel</th><th class="sayi">Alan (da)</th><th class="sayi">Çiftçi</th>
+                    <th>Mevcut baskın ürün</th><th>Önerilen baskın ürün</th><th class="sayi">Zarar riski</th><th class="sayi">Kritik su</th>
+                </tr></thead><tbody id="ilTablo"></tbody></table>
+            </div>
+
+            <div class="pn-panel">
+                <h3><span><i class="fa-solid fa-wheat-awn"></i> Ürün bazında plan</span></h3>
+                <table class="pn-tablo"><thead><tr>
+                    <th>Ürün</th><th class="sayi">Mevcut alan (da)</th><th class="sayi">Önerilen alan (da)</th><th class="sayi">Değişim</th>
+                    <th class="sayi">Beklenen üretim (ton)</th><th class="sayi">Sulama suyu (m³)</th>
+                </tr></thead><tbody id="desenTablo"></tbody></table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const tl = n => (n == null ? '-' : fmt(n) + ' ₺');
+        (async () => {
+            try {
+                const d = await api('/api/mudurluk/ozet');
+                const g = d.gostergeler;
+                document.getElementById('kapsam').textContent = d.kapsam;
+                document.getElementById('gParsel').textContent = fmt(g.parsel);
+                document.getElementById('gAlan').textContent = `${fmt(g.alan_da)} da · ${fmt(g.sulu_alan_da)} da sulu · ${g.il} il`;
+                document.getElementById('gCiftci').textContent = fmt(g.ciftci);
+                document.getElementById('gKoop').textContent = `${g.kooperatif} kooperatif`;
+                document.getElementById('gZarar').textContent = fmt(g.zarar_riski_parsel);
+                document.getElementById('gAnaliz').textContent = fmt(g.analizsiz_parsel);
+
+                const e = d.ekonomik_etki;
+                document.getElementById('eMevcut').innerHTML = `<span class="${e.mevcut_desen_net_tl < 0 ? 'neg' : 'poz'}">${tl(e.mevcut_desen_net_tl)}</span>`;
+                document.getElementById('eOneri').innerHTML = `<span class="${e.onerilen_desen_net_tl < 0 ? 'neg' : 'poz'}">${tl(e.onerilen_desen_net_tl)}</span>`;
+                document.getElementById('eFark').innerHTML = `<span class="${e.fark_tl < 0 ? 'neg' : 'poz'}">${e.fark_tl > 0 ? '+' : ''}${tl(e.fark_tl)}</span>`;
+
+                document.getElementById('kaynakTablo').innerHTML = d.riskli_kaynaklar.length ? d.riskli_kaynaklar.map(k => `
+                    <tr><td>${esc(k.kaynak)}</td>
+                        <td class="sayi"><span class="etiket ${k.doluluk < 30 ? 'kirmizi' : 'turuncu'}">%${fmt(k.doluluk, 1)}</span></td>
+                        <td class="sayi">${fmt(k.parsel)}</td><td class="sayi">${fmt(k.sulu_alan_da)}</td></tr>`).join('')
+                    : '<tr><td colspan="4" style="text-align:center; color:#2e7d32;">Riskli su kaynağı yok</td></tr>';
+
+                document.getElementById('ilTablo').innerHTML = d.iller.map(i => `
+                    <tr><td><b>${esc(i.il)}</b></td><td>${esc(i.bolge)}</td><td class="sayi">${fmt(i.parsel)}</td><td class="sayi">${fmt(i.alan_da)}</td>
+                        <td class="sayi">${fmt(i.ciftci)}</td><td>${esc(i.mevcut_baskin_urun)}</td>
+                        <td>${i.onerilen_baskin_urun !== i.mevcut_baskin_urun ? '<span class="etiket turuncu">' + esc(i.onerilen_baskin_urun) + '</span>' : esc(i.onerilen_baskin_urun)}</td>
+                        <td class="sayi ${i.zarar_riski_parsel ? 'neg' : ''}">${fmt(i.zarar_riski_parsel)}</td>
+                        <td class="sayi ${i.kritik_su_parsel ? 'neg' : ''}">${fmt(i.kritik_su_parsel)}</td></tr>`).join('');
+
+                document.getElementById('desenTablo').innerHTML = d.desen.map(u => {
+                    const fark = u.onerilen_alan_da - u.mevcut_alan_da;
+                    return `<tr><td><b>${esc(u.urun)}</b></td><td class="sayi">${fmt(u.mevcut_alan_da)}</td><td class="sayi">${fmt(u.onerilen_alan_da)}</td>
+                        <td class="sayi ${fark < 0 ? 'neg' : 'poz'}">${fark > 0 ? '+' : ''}${fmt(fark)}</td>
+                        <td class="sayi">${fmt(u.onerilen_uretim_ton)}</td><td class="sayi">${fmt(u.su_ihtiyaci_m3)}</td></tr>`;
+                }).join('');
+
+                new Chart(document.getElementById('desenGrafik'), {
+                    type: 'bar',
+                    data: {
+                        labels: d.desen.map(u => u.urun),
+                        datasets: [
+                            { label: 'Mevcut', data: d.desen.map(u => u.mevcut_alan_da), backgroundColor: '#b0bec5', borderRadius: 4 },
+                            { label: 'Önerilen', data: d.desen.map(u => u.onerilen_alan_da), backgroundColor: '#2e7d32', borderRadius: 4 }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false,
+                        plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.y)} da` } } },
+                        scales: { y: { ticks: { callback: v => fmt(v) } }, x: { grid: { display: false } } } }
+                });
+            } catch (err) {
+                document.querySelector('.pn-main').innerHTML = `<div class="not-kutu">Veri alınamadı: ${esc(err.message)}</div>`;
+            }
+        })();
+    </script>
+</body>
+</html>

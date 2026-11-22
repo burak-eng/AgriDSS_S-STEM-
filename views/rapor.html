@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriDSS | Parsel Raporu</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/js/oturum.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #eceff1; font-family: 'Segoe UI', Roboto, sans-serif; color: #222; }
+        .sayfa { background: #fff; max-width: 820px; margin: 20px auto; padding: 34px 40px; box-shadow: 0 2px 12px rgba(0,0,0,.1); }
+        .ust { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #1e4d2b; padding-bottom: 12px; margin-bottom: 18px; }
+        .ust h1 { margin: 0; color: #1e4d2b; font-size: 1.5rem; }
+        .ust small { color: #666; }
+        h2 { font-size: 1.05rem; color: #1e4d2b; border-bottom: 1px solid #ddd; padding-bottom: 4px; margin: 22px 0 10px; }
+        table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+        td, th { padding: 7px 9px; border-bottom: 1px solid #eee; text-align: left; vertical-align: top; }
+        th { background: #f6f8f6; }
+        .bilgi td:first-child { color: #666; width: 38%; }
+        .sayi { text-align: right; }
+        .kazanan { background: #e8f5e9; border: 2px solid #2e7d32; border-radius: 10px; padding: 14px 18px; }
+        .kazanan .urun { font-size: 1.7rem; font-weight: 800; color: #1e4d2b; }
+        .neg { color: #c62828; } .poz { color: #2e7d32; }
+        .uyari { background: #fff3e0; border-left: 4px solid #e65100; padding: 10px 14px; margin: 12px 0; font-size: .9rem; }
+        .dipnot { font-size: .75rem; color: #777; margin-top: 24px; line-height: 1.5; }
+        .imza { display: flex; justify-content: space-between; margin-top: 40px; font-size: .85rem; }
+        .imza div { width: 45%; border-top: 1px solid #999; padding-top: 6px; text-align: center; color: #555; }
+        .araclar { max-width: 820px; margin: 16px auto 0; display: flex; gap: 8px; justify-content: flex-end; }
+        .araclar button, .araclar a { background: #1e4d2b; color: #fff; border: 0; padding: 9px 16px; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: .9rem; }
+        .araclar a { background: #78909c; }
+        @media print { body { background: #fff; } .sayfa { box-shadow: none; margin: 0; padding: 10px; } .araclar { display: none; } }
+        @media (max-width: 600px) { .sayfa { padding: 18px; margin: 0; } }
+    </style>
+</head>
+<body>
+    <div class="araclar">
+        <a href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i> Geri</a>
+        <button onclick="window.print()"><i class="fa-solid fa-print"></i> Yazdır / PDF kaydet</button>
+    </div>
+    <div class="sayfa" id="sayfa">Yükleniyor...</div>
+
+    <script>
+        const tl = n => fmt(n) + ' ₺';
+        (async () => {
+            const no = new URLSearchParams(location.search).get('parsel');
+            const k = await oturumHazir;
+            try {
+                const d = await api('/api/oneri/' + encodeURIComponent(no || ''));
+                const p = d.parsel, t = d.toprak, o = d.oneriler, en = o[0];
+                const tarih = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+                document.title = `AgriDSS Rapor - ${p.parsel_no}`;
+                document.getElementById('sayfa').innerHTML = `
+                    <div class="ust">
+                        <div><h1><i class="fa-solid fa-seedling"></i> Ekim Planlama Raporu</h1><small>AgriDSS Tarımsal Karar Destek Sistemi</small></div>
+                        <div style="text-align:right;"><small>Rapor tarihi</small><br><b>${tarih}</b></div>
+                    </div>
+
+                    <h2>Parsel bilgileri</h2>
+                    <table class="bilgi">
+                        <tr><td>Çiftçi</td><td><b>${esc(p.ciftci || '-')}</b></td></tr>
+                        <tr><td>Parsel no / konum</td><td>#${esc(p.parsel_no)} · ${esc(p.konum)} (${esc(p.il)})</td></tr>
+                        <tr><td>Alan</td><td>${fmt(p.alan_da)} dekar · ${p.sulama === 'sulu' ? 'Sulu' : 'Kuru'} tarım</td></tr>
+                        <tr><td>Su kaynağı</td><td>${esc(p.su_kaynagi || '-')} · doluluk %${fmt(p.doluluk, 1)} · ${fmt(p.mesafe_km, 1)} km</td></tr>
+                        <tr><td>Toprak analizi</td><td>${t ? `pH <b>${esc(t.ph_degeri)}</b>${t.organik_madde_orani != null ? ' · organik madde %' + esc(t.organik_madde_orani) : ''}${t.azot != null ? ' · N ' + esc(t.azot) : ''}${t.fosfor != null ? ' · P ' + esc(t.fosfor) : ''}${t.potasyum != null ? ' · K ' + esc(t.potasyum) : ''} <small>(${new Date(t.analiz_tarihi).toLocaleDateString('tr-TR')})</small>` : '<span class="neg">Analiz yok — öneri güvenilirliği düşük</span>'}</td></tr>
+                        <tr><td>Ekim geçmişi</td><td>${d.gecmis.map(g => `${g.yil}: ${esc(g.urun_adi)}`).join(' · ') || 'kayıt yok'}</td></tr>
+                    </table>
+
+                    <h2>Önerilen ürün</h2>
+                    ${d.uyari ? `<div class="uyari"><b>Uyarı:</b> ${esc(d.uyari)}</div>` : ''}
+                    <div class="kazanan">
+                        <div class="urun">${esc(en.urun_adi)} <small style="font-size:.9rem; color:#555; font-weight:400;">uygunluk puanı ${en.puan}/100</small></div>
+                        <div>Beklenen verim <b>${fmt(en.beklenen_verim_kg_da)} kg/da</b> · toplam üretim <b>${fmt(en.beklenen_uretim_ton, 1)} ton</b> ·
+                             tahmini net kazanç <b class="${en.beklenen_net_kar_tl < 0 ? 'neg' : 'poz'}">${tl(en.beklenen_net_kar_tl)}</b></div>
+                        <ul style="margin:8px 0 0 18px; padding:0;">${en.gerekce.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
+                    </div>
+
+                    <h2>Tüm seçeneklerin karşılaştırması</h2>
+                    <table>
+                        <tr><th>Ürün</th><th class="sayi">Puan</th><th class="sayi">Su / Toprak / Ekonomi</th><th class="sayi">Verim (kg/da)</th><th class="sayi">Brüt gelir</th><th class="sayi">Net kazanç</th></tr>
+                        ${o.map(x => `<tr><td>${esc(x.urun_adi)}</td><td class="sayi"><b>${x.puan}</b></td>
+                            <td class="sayi">${x.alt_puanlar.su} / ${x.alt_puanlar.toprak} / ${x.alt_puanlar.ekonomi}</td>
+                            <td class="sayi">${fmt(x.beklenen_verim_kg_da)}</td><td class="sayi">${tl(x.beklenen_gelir_tl)}</td>
+                            <td class="sayi ${x.beklenen_net_kar_tl < 0 ? 'neg' : 'poz'}">${tl(x.beklenen_net_kar_tl)}</td></tr>`).join('')}
+                    </table>
+
+                    <div class="imza">
+                        <div>Hazırlayan${k && k.rol === 'muhendis' ? '<br><b>' + esc(k.ad_soyad) + '</b>' : ''}<br>Ziraat Mühendisi</div>
+                        <div>Çiftçi<br><b>${esc(p.ciftci || '')}</b></div>
+                    </div>
+
+                    <div class="dipnot">
+                        Puanlama: su yeterliliği %40, toprak pH uyumu %30, net kâr %30; geçen yıl ekilen ürüne ekim nöbeti nedeniyle -10 puan.
+                        Verim ve fiyatlar FAOSTAT 2024 Türkiye ortalamalarıdır (TÜİK kaynaklı); üretim maliyetleri referans değerlerdir.
+                        Su stresinin verime etkisi FAO-33 (Ky) yöntemiyle hesaplanır. Bu rapor karar desteği amaçlıdır; nihai karar üretici ve danışman mühendise aittir.
+                    </div>`;
+            } catch (e) {
+                document.getElementById('sayfa').innerHTML = `<p>Rapor oluşturulamadı: ${esc(e.message)}</p>`;
+            }
+        })();
+    </script>
+</body>
+</html>

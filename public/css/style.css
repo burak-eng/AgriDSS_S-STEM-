@@ -257,3 +257,72 @@ body {
         color: #082012;
         font-size: 1.1rem;
     }
+/* --- YENİ SOL MENÜ (SIDEBAR) STİLLERİ --- */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 250px;
+    background: #113221; /* Senin mevcut koyu yeşil teman */
+    padding: 15px 14px;
+    z-index: 999;
+    transition: all 0.5s ease;
+    box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+}
+
+    .sidebar .logo-details {
+        height: 60px;
+        display: flex;
+        align-items: center;
+        color: #fff;
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        padding-bottom: 15px;
+    }
+
+        .sidebar .logo-details i {
+            font-size: 28px;
+            margin-right: 15px;
+        }
+
+    .sidebar ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sidebar li {
+        margin: 8px 0;
+    }
+
+        .sidebar li a {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: rgba(255,255,255,0.8);
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+            .sidebar li a i {
+                font-size: 1.2rem;
+                min-width: 35px;
+            }
+
+            .sidebar li a:hover, .sidebar li.active a {
+                background: #4caf50;
+                color: #fff;
+            }
+
+/* ANA İÇERİK ALANINI SAKIN BOZMA (Sağa kaydır) */
+.home-section {
+    position: relative;
+    margin-left: 250px; /* Menünün genişliği kadar sağa itiyoruz */
+    width: calc(100% - 250px);
+    transition: all 0.5s ease;
+}

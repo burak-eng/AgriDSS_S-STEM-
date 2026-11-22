@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriDSS | Giriş</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(160deg, #1e4d2b 0%, #0d2614 100%);
+        }
+        .kart {
+            background: #fff; width: 100%; max-width: 380px; padding: 36px 32px; border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(0,0,0,.35);
+        }
+        .logo { text-align: center; color: #1e4d2b; margin-bottom: 24px; }
+        .logo i { font-size: 2.6rem; }
+        .logo h1 { margin: 8px 0 4px; font-size: 1.5rem; }
+        .logo p { margin: 0; color: #777; font-size: .9rem; }
+        label { display: block; font-size: .85rem; font-weight: 600; color: #444; margin: 14px 0 6px; }
+        input {
+            width: 100%; padding: 11px 12px; border: 1px solid #ccd; border-radius: 8px; font-size: 1rem;
+        }
+        input:focus { outline: none; border-color: #2e7d32; box-shadow: 0 0 0 3px rgba(46,125,50,.15); }
+        button {
+            width: 100%; margin-top: 22px; padding: 12px; border: 0; border-radius: 8px;
+            background: #2e7d32; color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer;
+        }
+        button:hover { background: #1e5d22; }
+        button:disabled { opacity: .6; cursor: wait; }
+        .hata { display: none; margin-top: 14px; padding: 10px; border-radius: 6px; background: #fdecea; color: #b71c1c; font-size: .9rem; }
+    </style>
+</head>
+<body>
+    <form class="kart" id="girisForm">
+        <div class="logo">
+            <i class="fa-solid fa-seedling"></i>
+            <h1>AgriDSS Pro</h1>
+            <p>Tarımsal Karar Destek Sistemi</p>
+        </div>
+        <label for="kadi">Kullanıcı Adı</label>
+        <input id="kadi" name="kullanici_adi" autocomplete="username" required autofocus>
+        <label for="sifre">Şifre</label>
+        <input id="sifre" name="sifre" type="password" autocomplete="current-password" required>
+        <button type="submit" id="btn"><i class="fa-solid fa-right-to-bracket"></i> Giriş Yap</button>
+        <div class="hata" id="hata"></div>
+    </form>
+
+    <script>
+        document.getElementById('girisForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn'), hata = document.getElementById('hata');
+            btn.disabled = true; hata.style.display = 'none';
+            try {
+                const res = await fetch('/api/giris', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        kullanici_adi: document.getElementById('kadi').value.trim(),
+                        sifre: document.getElementById('sifre').value
+                    })
+                });
+                const data = await res.json();
+                if (data.success) { location.href = data.yonlendir || '/'; return; }
+                hata.textContent = data.message || 'Giriş başarısız.';
+            } catch {
+                hata.textContent = 'Sunucuya ulaşılamadı.';
+            }
+            hata.style.display = 'block';
+            btn.disabled = false;
+        });
+    </script>
+</body>
+</html>
